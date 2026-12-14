@@ -23,7 +23,16 @@ from rest_framework.views import APIView
 
 from . import banks, services
 from .engine.autofill import autofill
-from .engine.patterns import custom_structure, exam_structure, jee_advanced_structure, load_pattern, new_section, refresh_structure
+from .engine.patterns import (
+    LockedPatternError,
+    custom_structure,
+    enforce_locked,
+    exam_structure,
+    jee_advanced_structure,
+    load_pattern,
+    new_section,
+    refresh_structure,
+)
 from .engine.question import fits_section
 from .models import Paper, PdfJob
 from .serializers import (
@@ -160,7 +169,9 @@ class PaperListView(QPaperAPIView):
         s.is_valid(raise_exception=True)
         d = s.validated_data
         try:
-            st = refresh_structure(d["structure"])
+            st = enforce_locked(refresh_structure(d["structure"]))
+        except LockedPatternError as e:
+            return _bad(e)
         except (KeyError, TypeError, ValueError) as e:
             return _bad(ValueError(f"The structure is not valid: {e}"))
         slots = {sec["id"]: [None] * sec["count"] for sub in st["subjects"] for sec in sub["sections"]}

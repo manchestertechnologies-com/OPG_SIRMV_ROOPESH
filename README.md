@@ -92,7 +92,8 @@ npm run e2e          # full click-through in Chrome on its own servers and throw
 ## Patterns
 
 `qpaper/patterns/jee-advanced.json`: one entry per year and paper with sections, question types, counts and the
-marking scheme (full / partial / zero / negative). A new year is added as data. Checked on 2026-12-13 against the
+marking scheme (full / partial / zero / negative). A new year is added as data. Year papers are locked: the
+sections, question types, counts and marks cannot be changed (the server refuses any change; only Custom is editable). Checked on 2026-12-13 against the
 section boxes of the official papers (jeeadv.ac.in) and the question counts on ExamSide. **2014 is marked
 unverified**: the official 2014 file prints no marking scheme; the app shows this.
 `neet.json` (NEET UG 2026 bulletin) and `jee-main.json` (JEE Main 2027 bulletin). The Botany/Zoology split of

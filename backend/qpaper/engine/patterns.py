@@ -169,9 +169,42 @@ def jee_advanced_structure(paper_id: str, pattern: dict | None = None) -> dict:
     p = next((x for x in pf["papers"] if x["id"] == paper_id), None)
     if not p:
         raise ValueError(f"Unknown JEE Advanced paper {paper_id}")
-    return {"exam": "jee-advanced", "patternId": p["id"], "verified": bool(p.get("verified")),
+    return {"exam": "jee-advanced", "patternId": p["id"], "verified": bool(p.get("verified")), "locked": True,
             "unverifiedNote": p.get("unverifiedNote", ""), "durationMin": pf["durationMin"],
             "subjects": [{"name": name, "sections": [_finish_section(s, pf["schemes"]) for s in p["sections"]]} for name in pf["subjects"]]}
+
+
+class LockedPatternError(ValueError):
+    pass
+
+
+_LOCKED_KEYS = ("name", "type", "count", "marking", "set", "match", "matrix", "answer")
+
+
+def enforce_locked(structure: dict, pattern: dict | None = None) -> dict:
+    """A JEE Advanced year paper must keep the official pattern exactly: same subjects, sections, question types,
+    question counts and marks. Raises LockedPatternError if anything differs. Returns the official structure
+    (keeping the section ids the client was given). Custom patterns and other exams pass through unchanged."""
+    pf = pattern or _load("jee-advanced")
+    pid = structure.get("patternId")
+    if structure.get("exam") != "jee-advanced" or not any(p["id"] == pid for p in pf["papers"]):
+        return structure
+    official = jee_advanced_structure(pid, pf)
+    year, n = pid.split("-")
+    what = f"JEE Advanced {year} Paper {n} is the official pattern and cannot be changed (use Custom to make your own)"
+    got = structure.get("subjects") or []
+    if [s.get("name") for s in got] != [s["name"] for s in official["subjects"]]:
+        raise LockedPatternError(f"{what}: the subjects must be {', '.join(s['name'] for s in official['subjects'])}.")
+    for sub, osub in zip(got, official["subjects"], strict=True):
+        secs = sub.get("sections") or []
+        if len(secs) != len(osub["sections"]):
+            raise LockedPatternError(f"{what}: {sub['name']} must have {len(osub['sections'])} sections.")
+        for sec, osec in zip(secs, osub["sections"], strict=True):
+            for k in _LOCKED_KEYS:
+                if sec.get(k) != osec.get(k):
+                    raise LockedPatternError(f"{what}: {sub['name']} {osec['name']} was changed ({k}).")
+            osec["id"] = sec.get("id") or osec["id"]
+    return official
 
 
 def exam_structure(name: str, paper_id: str | None = None, pattern: dict | None = None) -> dict:

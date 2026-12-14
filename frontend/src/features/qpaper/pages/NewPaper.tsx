@@ -163,6 +163,7 @@ function Details({ draft, update, back }: { draft: Draft; update: (d: Draft) => 
   const ui = useUi();
   const nav = useNavigate();
   const st = draft.structure!;
+  const locked = !!st.locked;
   const d = draft.details ?? { name: "", date: new Date().toISOString().slice(0, 10), duration: st.durationMin, klass: "", institute: "" };
   const [busy, setBusy] = useState(false);
   const backTo = draft.exam === "neet" || draft.exam === "jee-main" ? paths.newPaper() : paths.newPaper(2);
@@ -212,7 +213,10 @@ function Details({ draft, update, back }: { draft: Draft; update: (d: Draft) => 
     <>
       <Steps step={3} exam={draft.exam} />
       <h1>Paper details</h1>
-      <p className="qp-muted">{draft.examLabel}. Everything below is filled in from the pattern; change anything you need.</p>
+      <p className="qp-muted">{draft.examLabel}. {locked
+        ? "Fill in the paper details. The sections, question types, number of questions and marks are the official pattern and cannot be changed."
+        : "Everything below is filled in from the pattern; change anything you need."}</p>
+      {locked && <div className="qp-note qp-info" data-testid="locked-note">This is the exact official pattern. To change sections, counts or marks, go Back and choose <b>Custom</b>.</div>}
       {!st.verified && <div className="qp-note"><b>Pattern not verified.</b> {st.unverifiedNote}</div>}
       {draft.note && <div className="qp-note qp-info">{draft.note}</div>}
       <div className="qp-card"><div className="qp-grid">
@@ -237,11 +241,11 @@ function Details({ draft, update, back }: { draft: Draft; update: (d: Draft) => 
                   <td>{draft.custom
                     ? <select value={sec.type} onChange={(e) => void changeType(si, ci, sec, e.target.value)}>{CUSTOM_TYPES.map((t) => <option key={t} value={t}>{TYPE_LABEL[t]}</option>)}</select>
                     : <>{TYPE_LABEL[sec.type]}{sec.set && <span className="qp-muted qp-small"> ({sec.set.sets} × {sec.set.perSet}, {sec.set.questionType})</span>}</>}</td>
-                  <td><input type="number" min={1} max={300} aria-label="Number of questions" data-k="count" value={sec.count}
-                    onChange={(e) => setSection(si, ci, { ...sec, count: Math.max(1, Math.min(300, Math.round(Number(e.target.value)) || 1)) })} /></td>
-                  <td>{m.perRow ? `+${m.perRow.full} per row` : <input type="number" step={0.25} aria-label="Marks if correct" value={m.full}
+                  <td>{locked ? <b data-k="count">{sec.count}</b> : <input type="number" min={1} max={300} aria-label="Number of questions" data-k="count" value={sec.count}
+                    onChange={(e) => setSection(si, ci, { ...sec, count: Math.max(1, Math.min(300, Math.round(Number(e.target.value)) || 1)) })} />}</td>
+                  <td>{m.perRow ? `+${m.perRow.full} per row` : locked ? `+${m.full}` : <input type="number" step={0.25} aria-label="Marks if correct" value={m.full}
                     onChange={(e) => setSection(si, ci, { ...sec, marking: { ...m, full: Number(e.target.value) || 0 } })} />}</td>
-                  <td>{m.perRow ? `${m.perRow.wrong} per row` : <input type="number" step={0.25} max={0} aria-label="Marks if wrong" value={m.wrong}
+                  <td>{m.perRow ? `${m.perRow.wrong} per row` : locked ? String(m.wrong) : <input type="number" step={0.25} max={0} aria-label="Marks if wrong" value={m.wrong}
                     onChange={(e) => setSection(si, ci, { ...sec, marking: { ...m, wrong: Math.min(0, Number(e.target.value) || 0) } })} />}</td>
                   <td className="qp-small qp-muted">{partial}</td>
                   <td className="qp-small"><b>{sectionMarks(sec)}</b></td>

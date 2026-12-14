@@ -1,6 +1,7 @@
 """API tests. They run on Django's separate test database; the question banks are replaced by fakes, so these
 tests never touch the college's banks."""
 
+import json
 import shutil
 import tempfile
 from unittest import mock
@@ -76,6 +77,37 @@ class ApiTests(TestCase):
         self.assertEqual(self.c.post("/api/qpaper/papers/", {"name": " ", "structure": st}, format="json").status_code, 400)
         st["subjects"][0]["sections"][0]["count"] = 0
         self.assertEqual(self.c.post("/api/qpaper/papers/", {"name": "x", "structure": st}, format="json").status_code, 400)
+
+    def test_year_patterns_are_locked(self):
+        """Every JEE Advanced year paper: any change to count, type, marks, sections or subjects is refused."""
+        from qpaper.engine.patterns import load_pattern
+
+        url = "/api/qpaper/papers/"
+        for paper in load_pattern("jee-advanced")["papers"]:
+            st = self.c.post("/api/qpaper/structure/", {"exam": "jee-advanced", "paper_id": paper["id"]}, format="json").json()["structure"]
+            self.assertTrue(st["locked"], paper["id"])
+            edits = [
+                lambda s: s["subjects"][0]["sections"][0].update(count=s["subjects"][0]["sections"][0]["count"] + 1),
+                lambda s: s["subjects"][1]["sections"][0].update(type="numerical" if s["subjects"][1]["sections"][0]["type"] != "numerical" else "single"),
+                lambda s: s["subjects"][2]["sections"][-1]["marking"].update(full=s["subjects"][2]["sections"][-1]["marking"].get("full", 3) + 1),
+                lambda s: s["subjects"][0]["sections"].pop(),
+                lambda s: s["subjects"].pop(),
+            ]
+            for i, edit in enumerate(edits):
+                changed = json.loads(json.dumps(st))
+                edit(changed)
+                r = self.c.post(url, {"name": "x", "structure": changed}, format="json")
+                self.assertEqual(r.status_code, 400, f"{paper['id']} edit {i}")
+                self.assertIn("official pattern", r.json()["detail"])
+            r = self.c.post(url, {"name": "ok", "structure": st}, format="json")
+            self.assertEqual(r.status_code, 201, paper["id"])
+            self.assertEqual(r.json()["question_count"], sum(s["count"] for s in paper["sections"]) * 3, paper["id"])
+
+    def test_custom_pattern_stays_editable(self):
+        st = self.c.post("/api/qpaper/structure/", {"exam": "jee-advanced", "paper_id": "custom"}, format="json").json()["structure"]
+        self.assertFalse(st.get("locked", False))
+        st["subjects"][0]["sections"][0]["count"] = 7
+        self.assertEqual(self.c.post("/api/qpaper/papers/", {"name": "c", "structure": st}, format="json").status_code, 201)
 
     def test_autofill_and_save_subject(self):
         p = self.make()

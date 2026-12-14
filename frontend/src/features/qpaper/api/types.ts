@@ -38,6 +38,8 @@ export interface Structure {
   exam: string;
   patternId: string;
   verified: boolean;
+  /** Official JEE Advanced year paper: sections, types, counts and marks cannot be changed. */
+  locked?: boolean;
   unverifiedNote: string;
   durationMin: number;
   subjects: Subject[];
