@@ -1,0 +1,88 @@
+/* A4 pages. Each .qp-page is exactly one printed sheet; lib/layout.ts decides what goes on it.
+   Pieces (.qp-pc) have no vertical margins, so measured heights add up exactly. */
+
+.qp .qp-print-wrap { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 18px; align-items: start; }
+.qp .qp-print-panel { position: sticky; top: 12px; max-height: calc(100vh - 40px); overflow: auto; }
+.qp .qp-seg { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.qp .qp-seg button { flex: 1; padding: 6px 8px; border: 1px solid #d9ccc3; background: #fff; border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer; color: var(--qp-ink); }
+.qp .qp-seg button.qp-on { background: var(--qp-maroon-2); border-color: var(--qp-maroon-2); color: #fff; }
+.qp .qp-views { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.qp .qp-pages-scroll { overflow-x: auto; }
+.qp .qp-pages { display: flex; flex-direction: column; align-items: center; gap: 18px; padding-bottom: 40px; }
+
+.qp .qp-page {
+  --qp-fs: 11pt; --qp-lh: 1.35; --qp-gap: 4mm; --qp-font: "Times New Roman", Times, serif;
+  width: 210mm; height: 297mm; flex: none; background: #fff; color: #000; position: relative; overflow: hidden;
+  box-shadow: 0 2px 14px rgba(36, 22, 26, 0.18); font-family: var(--qp-font); font-size: var(--qp-fs); line-height: var(--qp-lh);
+  padding: 12mm 12mm 0 12mm; display: flex; flex-direction: column; text-align: left;
+}
+.qp .qp-page * { box-sizing: border-box; }
+.qp .qp-ph { flex: none; border-bottom: 1.5px solid #000; padding-bottom: 2.5mm; margin-bottom: 3mm; text-align: center; position: relative; z-index: 1; }
+.qp .qp-ph .qp-inst { font-size: 1.35em; font-weight: 700; text-transform: uppercase; }
+.qp .qp-ph .qp-ptitle { font-size: 1.15em; font-weight: 700; margin-top: 0.5mm; }
+.qp .qp-ph .qp-pmeta { display: flex; justify-content: space-between; gap: 3mm; font-size: 0.92em; margin-top: 1.5mm; font-weight: 600; }
+.qp .qp-cols { flex: 1; display: grid; gap: 6mm; min-height: 0; overflow: hidden; position: relative; z-index: 1; }
+.qp .qp-cols.qp-c2 { grid-template-columns: 1fr 1fr; }
+.qp .qp-cols.qp-c2 .qp-col + .qp-col { border-left: 0.6px solid #999; padding-left: 3mm; margin-left: -3mm; }
+.qp .qp-col { min-width: 0; overflow: hidden; }
+.qp .qp-pf { flex: none; height: 9mm; display: flex; align-items: center; justify-content: space-between; font-size: 8.5pt; color: #333; border-top: 0.6px solid #999; }
+.qp .qp-wm { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 0; }
+.qp .qp-wm span { transform: rotate(-35deg); font-size: 64pt; font-weight: 700; color: rgba(0, 0, 0, 0.07); white-space: nowrap; font-family: Arial, sans-serif; }
+
+.qp .qp-pc { display: flow-root; margin: 0; }
+.qp .qp-blk + .qp-blk { margin-top: var(--qp-gap); }
+.qp .qp-sec-head .qp-pc.qp-title { font-weight: 700; text-align: center; padding: 1mm 0; border-top: 1px solid #000; border-bottom: 1px solid #000; }
+.qp .qp-sec-head .qp-pc.qp-subject { font-weight: 700; font-size: 1.15em; text-align: center; padding: 1mm 0 1.5mm; text-transform: uppercase; }
+.qp .qp-sec-head .qp-pc.qp-ins { font-size: 0.86em; padding-left: 3mm; text-indent: -2.5mm; }
+.qp .qp-sec-head .qp-pc.qp-ins::before { content: "• "; }
+.qp .qp-sec-head .qp-pc.qp-ins.qp-last { padding-bottom: 1.5mm; }
+.qp .qp-q .qp-pc.qp-stem { display: flex; gap: 1.5mm; }
+.qp .qp-q .qp-qno { font-weight: 700; flex: none; min-width: 7mm; }
+.qp .qp-q .qp-qbody { flex: 1; min-width: 0; }
+.qp .qp-q .qp-marks { float: right; font-size: 0.8em; font-weight: 600; margin-left: 2mm; }
+.qp .qp-q .qp-pc.qp-opts { display: grid; column-gap: 3mm; padding-left: 8.5mm; }
+.qp .qp-q .qp-pc.qp-opts.qp-n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.qp .qp-q .qp-pc.qp-opts.qp-n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.qp .qp-q .qp-pc.qp-opts.qp-n1 { grid-template-columns: minmax(0, 1fr); }
+.qp .qp-q .qp-o { display: flex; gap: 1.5mm; min-width: 0; }
+.qp .qp-q .qp-ol { flex: none; }
+.qp .qp-q .qp-o.qp-right { font-weight: 700; }
+.qp .qp-q .qp-o.qp-right .qp-ol::after { content: " ✓"; }
+.qp .qp-q .qp-pc.qp-fig { padding-left: 8.5mm; text-align: center; }
+.qp .qp-q .qp-pc.qp-ans { padding-left: 8.5mm; font-weight: 700; }
+.qp .qp-q .qp-pc.qp-sol { padding-left: 8.5mm; font-size: 0.95em; }
+.qp .qp-q .qp-pc.qp-sol.qp-first::before { content: "Solution: "; font-weight: 700; }
+.qp .qp-q .qp-stem-row { display: flex; gap: 3mm; align-items: flex-start; }
+.qp .qp-q .qp-stem-row > .qp-txt { flex: 1; min-width: 0; }
+.qp .qp-q .qp-stem-row > .qp-side { flex: none; max-width: 40%; }
+.qp .qp-page img.qp-qimg { max-width: 100%; max-height: 62mm; vertical-align: middle; }
+.qp .qp-page .qp-o img.qp-qimg { max-height: 30mm; }
+.qp .qp-page table.qp-lists { border-collapse: collapse; width: 100%; margin: 1mm 0; font-size: 0.95em; }
+.qp .qp-page table.qp-lists th, .qp .qp-page table.qp-lists td { border: 0.6px solid #555; padding: 0.6mm 1.5mm; text-align: left; vertical-align: top; }
+.qp .qp-page .qp-stmts > div, .qp .qp-page .qp-ar > div { margin: 0.6mm 0; }
+.qp .qp-page .katex { font-size: 1.05em; }
+.qp .qp-page .katex-display { margin: 0.8mm 0; overflow: hidden; }
+.qp .qp-keytab { width: 100%; border-collapse: collapse; font-size: 0.95em; }
+.qp .qp-keytab td, .qp .qp-keytab th { border: 0.6px solid #555; padding: 0.8mm 1mm; text-align: center; }
+.qp .qp-keytab th { background: #eee; }
+.qp .qp-key-sub .qp-pc.qp-title { font-weight: 700; padding: 1mm 0; }
+
+/* hidden page used for measuring */
+.qp-measure { position: absolute; left: -10000px; top: 0; visibility: hidden; }
+
+/* PDF / print mode: only the pages, nothing of the ERP around them */
+body.qp-printing > :not(#qp-print-root):not(.qp-measure) { display: none !important; }
+body.qp-printing { margin: 0; background: #fff; }
+#qp-print-root .qp-pages { gap: 0; padding: 0; }
+#qp-print-root .qp-page { box-shadow: none; }
+
+@page { size: A4; margin: 0; }
+@media print {
+  .qp-measure { display: none !important; }
+  #qp-print-root .qp-page { break-after: page; page-break-after: always; }
+  #qp-print-root .qp-page:last-child { break-after: auto; page-break-after: auto; }
+}
+@media (max-width: 1000px) {
+  .qp .qp-print-wrap { grid-template-columns: 1fr; }
+  .qp .qp-print-panel { position: static; max-height: none; }
+}

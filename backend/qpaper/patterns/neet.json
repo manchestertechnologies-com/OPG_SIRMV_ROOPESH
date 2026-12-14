@@ -1,0 +1,19 @@
+{
+  "exam": "neet",
+  "title": "NEET",
+  "sources": {
+    "official": "NTA Information Bulletin for NEET (UG) 2026, section 'Pattern of the Test' (neet.nta.nic.in)",
+    "checked": "2026-12-13",
+    "note": "The bulletin gives Biology (Botany & Zoology) as 90 questions together. The 45 Botany + 45 Zoology split is an editable default."
+  },
+  "papers": [
+    { "id": "neet-2026", "label": "NEET (UG) 2026 pattern", "verified": true, "durationMin": 180,
+      "subjects": [
+        { "name": "Physics", "sections": [ { "name": "Physics", "type": "single", "count": 45, "scheme": "neet" } ] },
+        { "name": "Chemistry", "sections": [ { "name": "Chemistry", "type": "single", "count": 45, "scheme": "neet" } ] },
+        { "name": "Botany", "sections": [ { "name": "Botany", "type": "single", "count": 45, "scheme": "neet" } ] },
+        { "name": "Zoology", "sections": [ { "name": "Zoology", "type": "single", "count": 45, "scheme": "neet" } ] }
+      ] }
+  ],
+  "schemes": { "neet": { "full": 4, "unanswered": 0, "wrong": -1 } }
+}

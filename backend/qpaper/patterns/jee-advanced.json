@@ -1,0 +1,139 @@
+{
+  "exam": "jee-advanced",
+  "title": "JEE Advanced",
+  "subjects": ["Physics", "Chemistry", "Mathematics"],
+  "sources": {
+    "official": "https://jeeadv.ac.in/archive.html (past question papers; each section box prints its marking scheme)",
+    "reference": "https://questions.examside.com/past-years/year-wise/jee/jee-advanced (question counts per subject; matched all papers)",
+    "checked": "2026-12-13"
+  },
+  "schemes": {
+    "sc_3_1": { "full": 3, "unanswered": 0, "wrong": -1 },
+    "sc_3_0": { "full": 3, "unanswered": 0, "wrong": 0 },
+    "mc_4_2_none": { "full": 4, "unanswered": 0, "wrong": -2 },
+    "mc_3_0_none": { "full": 3, "unanswered": 0, "wrong": 0 },
+    "mc_4_2_each": { "full": 4, "unanswered": 0, "wrong": -2, "partial": { "rule": "perCorrect", "value": 1 } },
+    "mc_4_2_table": { "full": 4, "unanswered": 0, "wrong": -2, "partial": { "rule": "table", "threeOfFour": 3, "twoOfThreeOrMore": 2, "oneOfTwoOrMore": 1 } },
+    "mc_4_1_table": { "full": 4, "unanswered": 0, "wrong": -1, "partial": { "rule": "table", "threeOfFour": 3, "twoOfThreeOrMore": 2, "oneOfTwoOrMore": 1 } },
+    "val_4_0": { "full": 4, "unanswered": 0, "wrong": 0 },
+    "val_3_0": { "full": 3, "unanswered": 0, "wrong": 0 },
+    "val_2_0": { "full": 2, "unanswered": 0, "wrong": 0 },
+    "val_3_1": { "full": 3, "unanswered": 0, "wrong": -1 },
+    "mm_2_1": { "perRow": { "full": 2, "unanswered": 0, "wrong": -1 } }
+  },
+  "papers": [
+    { "id": "2014-1", "year": 2014, "paper": 1, "verified": false,
+      "unverifiedNote": "The official 2014 file (questions with answers) shows the sections, types and counts but prints no marking scheme. The marks below are not verified.",
+      "sections": [
+        { "name": "Section 1", "type": "multi", "count": 10, "scheme": "mc_3_0_none" },
+        { "name": "Section 2", "type": "integer", "count": 10, "answer": { "min": 0, "max": 9 }, "scheme": "val_3_0" } ] },
+    { "id": "2014-2", "year": 2014, "paper": 2, "verified": false,
+      "unverifiedNote": "The official 2014 file (questions with answers) shows the sections, types and counts but prints no marking scheme. The marks below are not verified.",
+      "sections": [
+        { "name": "Section 1", "type": "single", "count": 10, "scheme": "sc_3_1" },
+        { "name": "Section 2", "type": "paragraph", "count": 6, "set": { "label": "paragraph", "sets": 3, "perSet": 2, "questionType": "single" }, "scheme": "sc_3_1" },
+        { "name": "Section 3", "type": "match", "count": 4, "match": { "listI": 4, "listII": 4 }, "scheme": "sc_3_1" } ] },
+
+    { "id": "2015-1", "year": 2015, "paper": 1, "verified": true, "sections": [
+        { "name": "Section 1", "type": "integer", "count": 8, "answer": { "min": 0, "max": 9 }, "scheme": "val_4_0" },
+        { "name": "Section 2", "type": "multi", "count": 10, "scheme": "mc_4_2_none" },
+        { "name": "Section 3", "type": "matrix", "count": 2, "matrix": { "rows": ["A", "B", "C", "D"], "cols": ["P", "Q", "R", "S", "T"] }, "scheme": "mm_2_1" } ] },
+    { "id": "2015-2", "year": 2015, "paper": 2, "verified": true, "sections": [
+        { "name": "Section 1", "type": "integer", "count": 8, "answer": { "min": 0, "max": 9 }, "scheme": "val_4_0" },
+        { "name": "Section 2", "type": "multi", "count": 8, "scheme": "mc_4_2_none" },
+        { "name": "Section 3", "type": "paragraph", "count": 4, "set": { "label": "paragraph", "sets": 2, "perSet": 2, "questionType": "multi" }, "scheme": "mc_4_2_none" } ] },
+
+    { "id": "2016-1", "year": 2016, "paper": 1, "verified": true, "sections": [
+        { "name": "Section 1", "type": "single", "count": 5, "scheme": "sc_3_1" },
+        { "name": "Section 2", "type": "multi", "count": 8, "scheme": "mc_4_2_each" },
+        { "name": "Section 3", "type": "integer", "count": 5, "answer": { "min": 0, "max": 9 }, "scheme": "val_3_0" } ] },
+    { "id": "2016-2", "year": 2016, "paper": 2, "verified": true, "sections": [
+        { "name": "Section 1", "type": "single", "count": 6, "scheme": "sc_3_1" },
+        { "name": "Section 2", "type": "multi", "count": 8, "scheme": "mc_4_2_each" },
+        { "name": "Section 3", "type": "paragraph", "count": 4, "set": { "label": "paragraph", "sets": 2, "perSet": 2, "questionType": "single" }, "scheme": "sc_3_0" } ] },
+
+    { "id": "2017-1", "year": 2017, "paper": 1, "verified": true, "sections": [
+        { "name": "Section 1", "type": "multi", "count": 7, "scheme": "mc_4_2_each" },
+        { "name": "Section 2", "type": "integer", "count": 5, "answer": { "min": 0, "max": 9 }, "scheme": "val_3_0" },
+        { "name": "Section 3", "type": "paragraph", "count": 6, "set": { "label": "table (3 columns, 4 rows)", "sets": 2, "perSet": 3, "questionType": "single" }, "scheme": "sc_3_1" } ] },
+    { "id": "2017-2", "year": 2017, "paper": 2, "verified": true, "sections": [
+        { "name": "Section 1", "type": "single", "count": 7, "scheme": "sc_3_1" },
+        { "name": "Section 2", "type": "multi", "count": 7, "scheme": "mc_4_2_each" },
+        { "name": "Section 3", "type": "paragraph", "count": 4, "set": { "label": "paragraph", "sets": 2, "perSet": 2, "questionType": "single" }, "scheme": "sc_3_0" } ] },
+
+    { "id": "2018-1", "year": 2018, "paper": 1, "verified": true, "sections": [
+        { "name": "Section 1", "type": "multi", "count": 6, "scheme": "mc_4_2_table" },
+        { "name": "Section 2", "type": "numerical", "count": 8, "answer": { "decimals": 2 }, "scheme": "val_3_0" },
+        { "name": "Section 3", "type": "paragraph", "count": 4, "set": { "label": "paragraph", "sets": 2, "perSet": 2, "questionType": "single" }, "scheme": "sc_3_1" } ] },
+    { "id": "2018-2", "year": 2018, "paper": 2, "verified": true, "sections": [
+        { "name": "Section 1", "type": "multi", "count": 6, "scheme": "mc_4_2_table" },
+        { "name": "Section 2", "type": "numerical", "count": 8, "answer": { "decimals": 2 }, "scheme": "val_3_0" },
+        { "name": "Section 3", "type": "match", "count": 4, "match": { "listI": 4, "listII": 4 }, "scheme": "sc_3_1" } ] },
+
+    { "id": "2019-1", "year": 2019, "paper": 1, "verified": true, "sections": [
+        { "name": "Section 1", "type": "single", "count": 4, "scheme": "sc_3_1" },
+        { "name": "Section 2", "type": "multi", "count": 8, "scheme": "mc_4_1_table" },
+        { "name": "Section 3", "type": "numerical", "count": 6, "answer": { "decimals": 2 }, "scheme": "val_3_0" } ] },
+    { "id": "2019-2", "year": 2019, "paper": 2, "verified": true, "sections": [
+        { "name": "Section 1", "type": "multi", "count": 8, "scheme": "mc_4_1_table" },
+        { "name": "Section 2", "type": "numerical", "count": 6, "answer": { "decimals": 2 }, "scheme": "val_3_0" },
+        { "name": "Section 3", "type": "match", "count": 4, "match": { "listI": 4, "listII": 6, "sets": 2, "perSet": 2 }, "scheme": "sc_3_1" } ] },
+
+    { "id": "2020-1", "year": 2020, "paper": 1, "verified": true, "sections": [
+        { "name": "Section 1", "type": "single", "count": 6, "scheme": "sc_3_1" },
+        { "name": "Section 2", "type": "multi", "count": 6, "scheme": "mc_4_2_table" },
+        { "name": "Section 3", "type": "numerical", "count": 6, "answer": { "decimals": 2 }, "scheme": "val_4_0" } ] },
+    { "id": "2020-2", "year": 2020, "paper": 2, "verified": true, "sections": [
+        { "name": "Section 1", "type": "integer", "count": 6, "answer": { "min": 0, "max": 9 }, "scheme": "val_3_1" },
+        { "name": "Section 2", "type": "multi", "count": 6, "scheme": "mc_4_2_table" },
+        { "name": "Section 3", "type": "numerical", "count": 6, "answer": { "decimals": 2 }, "scheme": "val_4_0" } ] },
+
+    { "id": "2021-1", "year": 2021, "paper": 1, "verified": true, "sections": [
+        { "name": "Section 1", "type": "single", "count": 4, "scheme": "sc_3_1" },
+        { "name": "Section 2", "type": "paragraph", "count": 6, "set": { "label": "question stem", "sets": 3, "perSet": 2, "questionType": "numerical" }, "answer": { "decimals": 2 }, "scheme": "val_2_0" },
+        { "name": "Section 3", "type": "multi", "count": 6, "scheme": "mc_4_2_table" },
+        { "name": "Section 4", "type": "integer", "count": 3, "answer": { "min": 0 }, "scheme": "val_4_0" } ] },
+    { "id": "2021-2", "year": 2021, "paper": 2, "verified": true, "sections": [
+        { "name": "Section 1", "type": "multi", "count": 6, "scheme": "mc_4_2_table" },
+        { "name": "Section 2", "type": "paragraph", "count": 6, "set": { "label": "question stem", "sets": 3, "perSet": 2, "questionType": "numerical" }, "answer": { "decimals": 2 }, "scheme": "val_2_0" },
+        { "name": "Section 3", "type": "paragraph", "count": 4, "set": { "label": "paragraph", "sets": 2, "perSet": 2, "questionType": "single" }, "scheme": "sc_3_1" },
+        { "name": "Section 4", "type": "integer", "count": 3, "answer": { "min": 0 }, "scheme": "val_4_0" } ] },
+
+    { "id": "2022-1", "year": 2022, "paper": 1, "verified": true, "sections": [
+        { "name": "Section 1", "type": "numerical", "count": 8, "answer": { "decimals": 2 }, "scheme": "val_3_0" },
+        { "name": "Section 2", "type": "multi", "count": 6, "scheme": "mc_4_2_table" },
+        { "name": "Section 3", "type": "match", "count": 4, "match": { "listI": 4, "listII": 5 }, "scheme": "sc_3_1" } ] },
+    { "id": "2022-2", "year": 2022, "paper": 2, "verified": true, "sections": [
+        { "name": "Section 1", "type": "integer", "count": 8, "answer": { "min": 0, "max": 9 }, "scheme": "val_3_1" },
+        { "name": "Section 2", "type": "multi", "count": 6, "scheme": "mc_4_2_table" },
+        { "name": "Section 3", "type": "single", "count": 4, "scheme": "sc_3_1" } ] },
+
+    { "id": "2023-1", "year": 2023, "paper": 1, "verified": true, "sections": [
+        { "name": "Section 1", "type": "multi", "count": 3, "scheme": "mc_4_2_table" },
+        { "name": "Section 2", "type": "single", "count": 4, "scheme": "sc_3_1" },
+        { "name": "Section 3", "type": "integer", "count": 6, "answer": { "min": 0 }, "scheme": "val_4_0" },
+        { "name": "Section 4", "type": "match", "count": 4, "match": { "listI": 4, "listII": 5 }, "scheme": "sc_3_1" } ] },
+    { "id": "2023-2", "year": 2023, "paper": 2, "verified": true, "sections": [
+        { "name": "Section 1", "type": "single", "count": 4, "scheme": "sc_3_1" },
+        { "name": "Section 2", "type": "multi", "count": 3, "scheme": "mc_4_2_table" },
+        { "name": "Section 3", "type": "integer", "count": 6, "answer": { "min": 0 }, "scheme": "val_4_0" },
+        { "name": "Section 4", "type": "paragraph", "count": 4, "set": { "label": "paragraph", "sets": 2, "perSet": 2, "questionType": "numerical" }, "answer": { "decimals": 2 }, "scheme": "val_3_0" } ] },
+
+    { "id": "2024-1", "year": 2024, "paper": 1, "verified": true, "sections": [
+        { "name": "Section 1", "type": "single", "count": 4, "scheme": "sc_3_1" },
+        { "name": "Section 2", "type": "multi", "count": 3, "scheme": "mc_4_2_table" },
+        { "name": "Section 3", "type": "integer", "count": 6, "answer": { "min": 0 }, "scheme": "val_4_0" },
+        { "name": "Section 4", "type": "match", "count": 4, "match": { "listI": 4, "listII": 5 }, "scheme": "sc_3_1" } ] },
+    { "id": "2024-2", "year": 2024, "paper": 2, "verified": true, "sections": [
+        { "name": "Section 1", "type": "single", "count": 4, "scheme": "sc_3_1" },
+        { "name": "Section 2", "type": "multi", "count": 3, "scheme": "mc_4_2_table" },
+        { "name": "Section 3", "type": "integer", "count": 6, "answer": { "min": 0 }, "scheme": "val_4_0" },
+        { "name": "Section 4", "type": "paragraph", "count": 4, "set": { "label": "paragraph", "sets": 2, "perSet": 2, "questionType": "numerical" }, "answer": { "decimals": 2 }, "scheme": "val_3_0" } ] }
+  ],
+  "durationMin": 180,
+  "expectedMarksPerSubject": {
+    "2014-1": 60, "2014-2": 60, "2015-1": 88, "2015-2": 80, "2016-1": 62, "2016-2": 62, "2017-1": 61, "2017-2": 61,
+    "2018-1": 60, "2018-2": 60, "2019-1": 62, "2019-2": 62, "2020-1": 66, "2020-2": 66, "2021-1": 60, "2021-2": 60,
+    "2022-1": 60, "2022-2": 60, "2023-1": 60, "2023-2": 60, "2024-1": 60, "2024-2": 60
+  }
+}

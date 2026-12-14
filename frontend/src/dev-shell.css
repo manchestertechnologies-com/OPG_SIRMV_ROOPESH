@@ -1,0 +1,15 @@
+/* Development shell only (stands in for the ERP's layout). Deliberately includes broad global rules, like a real
+   host app might, to prove the module's styles are not affected by them. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #f6f2ee; font-family: Arial, sans-serif; color: #222; }
+button { font-size: 18px; }
+h1 { color: purple; }
+.dev-erp { display: grid; grid-template-columns: 210px 1fr; min-height: 100vh; }
+.dev-side { background: linear-gradient(180deg, #4a0709, #7d1015); color: #fff; padding: 16px 12px; display: flex; flex-direction: column; gap: 6px; }
+.dev-logo { width: 42px; height: 42px; border-radius: 12px; background: #d9a85a; color: #4a0709; display: grid; place-items: center; font-weight: 800; margin-bottom: 14px; }
+.dev-item { padding: 10px 12px; border-radius: 10px; color: #f3dcdc; text-decoration: none; font-size: 14px; }
+.dev-item.dev-on { background: rgba(255, 255, 255, 0.14); color: #fff; font-weight: 700; }
+.dev-main { min-width: 0; }
+.dev-top { height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 24px; background: #c8161e; color: #fff; }
+.dev-sub { font-size: 12px; opacity: 0.8; }
+.dev-content { padding: 24px; }

@@ -1,0 +1,18 @@
+{
+  "note": "NEET splits Biology into Botany and Zoology. The NTA bulletin gives only 'Biology (Botany & Zoology)', so this chapter split is the common NCERT division and can be edited here. Chapter names must match the banks.",
+  "Botany": [
+    "The Living World", "Biological Classification", "Plant Kingdom", "Morphology of Flowering Plants",
+    "Anatomy of Flowering Plants", "Cell: The Unit of Life", "Cell Cycle and Cell Division",
+    "Photosynthesis in Higher Plants", "Respiration in Plants", "Plant Growth and Development",
+    "Sexual Reproduction in Flowering Plants", "Principles of Inheritance and Variation",
+    "Molecular Basis of Inheritance", "Microbes in Human Welfare", "Organisms and Populations",
+    "Ecosystem", "Biodiversity and Conservation"
+  ],
+  "Zoology": [
+    "Animal Kingdom", "Structural Organisation in Animals", "Biomolecules", "Breathing and Exchange of Gases",
+    "Body Fluids and Circulation", "Excretory Products and their Elimination", "Excretory Products and Their Elimination",
+    "Locomotion and Movement", "Neural Control and Coordination", "Chemical Coordination and Integration",
+    "Human Reproduction", "Reproductive Health", "Evolution", "Human Health and Disease",
+    "Biotechnology: Principles and Processes", "Biotechnology and Its Applications"
+  ]
+}

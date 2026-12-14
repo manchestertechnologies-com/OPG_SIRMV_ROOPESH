@@ -1,0 +1,26 @@
+{
+  "exam": "jee-main",
+  "title": "JEE Main",
+  "sources": {
+    "official": "NTA Information Bulletin JEE (Main) 2027, section 2.4 'Pattern of Examination', Paper 1 B.E./B.Tech. (jeemain.nta.nic.in)",
+    "checked": "2026-12-13"
+  },
+  "papers": [
+    { "id": "jee-main-2027", "label": "JEE Main Paper 1 (B.E./B.Tech.), 2027 bulletin", "verified": true, "durationMin": 180,
+      "subjects": [
+        { "name": "Physics", "sections": [
+          { "name": "Section A", "type": "single", "count": 20, "scheme": "mcq" },
+          { "name": "Section B", "type": "integer", "count": 5, "answer": { "roundToInteger": true }, "scheme": "num" } ] },
+        { "name": "Chemistry", "sections": [
+          { "name": "Section A", "type": "single", "count": 20, "scheme": "mcq" },
+          { "name": "Section B", "type": "integer", "count": 5, "answer": { "roundToInteger": true }, "scheme": "num" } ] },
+        { "name": "Mathematics", "sections": [
+          { "name": "Section A", "type": "single", "count": 20, "scheme": "mcq" },
+          { "name": "Section B", "type": "integer", "count": 5, "answer": { "roundToInteger": true }, "scheme": "num" } ] }
+      ] }
+  ],
+  "schemes": {
+    "mcq": { "full": 4, "unanswered": 0, "wrong": -1 },
+    "num": { "full": 4, "unanswered": 0, "wrong": -1 }
+  }
+}

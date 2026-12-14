@@ -1,117 +1,111 @@
-# Paper Studio
+# Question papers module for SIR MV Campus ERP
 
-Crop questions from scanned papers into editable text (offline, no API key), build a question
-paper, and print 8 shuffled sets (A-H) with matching answer keys and solutions.
+Make a complete, correctly marked NEET, JEE Main, JEE Advanced (any year 2014-2024, Paper 1 or 2, or Custom)
+or assignment paper in a few minutes, from the college's question banks.
 
-The database is **not** included: data is kept in the browser (IndexedDB) through
-`web/js/store.js`. To connect the main app, replace the functions in that one file.
+Built on the ERP's stack (SIR MV Campus ERP Final Tech Stack, Dec 2026):
 
-## Setup (Windows)
-
-```powershell
-cd paper-studio
-py -3.11 -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
-```
-
-Step 2, the offline OCR model (only needed for the crop ✎ button; everything else works without it):
-
-```powershell
-.venv\Scripts\pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-.venv\Scripts\pip install "transformers>=5.2" "jinja2>=3.1.6"
-```
-
-The model itself (GLM-OCR, ~2.6 GB) downloads on the first start of the server. After that, no internet.
-It needs ~4 GB of free RAM. On a laptop CPU a crop takes about 30-90 seconds.
-
-Run:
-
-```powershell
-.venv\Scripts\python -m uvicorn server.app:app --port 8010
-```
-
-Open http://localhost:8010
-
-## College question databases
-
-**Questions → Database** reads questions from the 8 Supabase databases (Maths, Physics, Chemistry,
-Biology for Class 11 and 12; table `public.questions`). The links go in `paper-studio/.env`
-(`SUPABASE_1_DB_URL` … `SUPABASE_8_DB_URL`); that file is in `.gitignore` and must never be committed.
-The app only reads: every connection is set read-only.
-
-Pick a subject, a chapter, tick questions (from any subjects), then *Create paper from selected* or
-*Add selected to bank*. Questions are copied into the paper, so editing them for a paper does not
-change the database.
-
-The connection is encrypted and the database's certificate is checked. Supabase signs its
-certificates with its own authority, so add it once:
-
-1. Supabase dashboard → any of the projects → Project Settings → Database → SSL Configuration → **Download certificate**.
-2. Save it as `paper-studio/certs/supabase-ca.crt`.
-3. Add to `.env`: `DB_SSL_CA=certs/supabase-ca.crt`, then restart the server.
-
-(`DB_SSL_VERIFY=off` in `.env` skips the check, as the existing main app does. Encrypted, but the
-server's identity is not verified. Use it only if you accept that.)
-
-## What it does
-
-| Page | |
+| Layer | Here |
 | --- | --- |
-| **Tests → New Test** | Test type, Offline (OMR/paper) / Online / Both, name, short name, description, time & marks pattern (old NEET/JEE, NEET 2021/2024/2025, JEE Main 2020-2025, KCET, KVPY SA/SX, Custom with duration, +marks and negative marking), total questions, start/close time, classes, subjects (Botany & Zoology optional), staff. *Create Test Template* opens the test editor. |
-| **Tests → Unpublished / Published** | Tests grouped by day, filter All · P · C · M · Bio; each shows time, mode, questions, duration, marks, classes. |
-| **Test editor** | *Bank Questions*: subject → chapter (Class 11 / 12) → filter (topic, question type, difficulty, random N, all) → Load; **Add** turns into an `n/N` counter + Remove; the ↻ badge lists earlier tests that used the question. *Institution Questions*: from the question bank, published or unpublished tests, or copy all questions of a test. *Review*: Update (question number, section, track), Edit, Remove, a ✎ on the question, each option and the solution (type, choose an image, or crop & convert); **Publish Test** appears when the count equals Total Questions and builds sets A-H. *Settings*: the same form with Update and Delete. |
-| **Questions → Syllabus / Table** | Chapters and topics of the college databases with question counts; a table builder that copies the table into a question as LaTeX. |
-| **Add Question** | Question, Options 1-4, Answer(s), Solution. Each field has *Choose file* and ✎. ✎ opens the crop window (layout of the reference video): crop on the page, *Convert*, check the text on the left and the rendered maths on the right, then *Question*, *Question & Options*, *Solution* or *… Image*. |
-| **Question Bank** | All questions; filter, edit, delete, import/export JSON, make a paper from the ticked ones. |
-| **Papers → paper** | Sets A-H, three views: *Question paper*, *Answers & solutions*, *Key sheet (all sets)*. |
+| Backend | Django 5.2 + Django REST Framework app **`backend/qpaper/`**, OpenAPI schema by drf-spectacular |
+| Frontend | React 18 + TypeScript (Vite) module **`frontend/src/features/qpaper/`**, typed from the OpenAPI schema |
+| Background jobs | Celery task `qpaper.make_pdf` (PDFs), Redis broker |
+| Database | the ERP database (Supabase Postgres) through Django migrations; the question banks are read-only |
+| Files and images | Django `default_storage` (Cloudflare R2 in the ERP) |
+| Grading engine | Python (`qpaper/engine/score.py`) |
 
-In a paper:
+## Adding it to the main project
 
-- **Edit anything**: ✎ on a question (hover) opens its text, options, answer, solution and
-  diagrams. Edits go to the question, so all 8 sets update.
-- **Answer keys are editable** in the key sheet: click a cell, type the option number (or `1,3`),
-  press Enter. The change is mapped back to the question, so every other set's key and the
-  solutions change with it.
-- **Reshuffle…**: pick a set, then *Q1 ⇄ Swap with Q50* or *Q1 → Move to Q50* (several rows at
-  once). Also *Shuffle this set randomly* and *Regenerate sets B-H*.
-- **Diagram labels**: *Edit labels* on any diagram. Add a label over the printed one (the white
-  box hides the old text) and type the new value: `7 cm`, `$60^\circ$`, `$\theta$`. Drag to move.
-  The width slider sets how big the diagram prints.
-- **Key sheet**: every set's key on one landscape A4 page in the spreadsheet layout
-  (Q. NO / KEY rows, 15 per row by default), scaled to fit. *Key sheet Excel* downloads the same
-  layout as `.xlsx`.
-- **Bulk print**: tick the sets, type the copies (e.g. 10) → one print job in the order
-  10 × A, 10 × B, 10 × C, 10 × D. Choose *Save as PDF* in the print window for a PDF.
-  *Two-sided printing* adds a blank page after a copy with an odd page count so each copy starts
-  on a new sheet. Optionally the key sheet is added at the end.
+### Backend (Django)
 
-## How the sets are shuffled
+1. Copy `backend/qpaper/` into the Django project.
+2. Requirements (most are already in the ERP): `djangorestframework`, `drf-spectacular`, `psycopg[binary]`, `psycopg-pool`,
+   `celery`, `playwright` (see `backend/requirements.txt`). On the Celery worker run `playwright install --with-deps chromium`
+   once, or set `QPAPER_CHROME_PATH` to an installed Chrome.
+3. `settings.py`:
+   ```python
+   INSTALLED_APPS += ["qpaper"]
+   from qpaper.choices import QPAPER_ENUM_NAME_OVERRIDES
+   SPECTACULAR_SETTINGS["ENUM_NAME_OVERRIDES"] = {**SPECTACULAR_SETTINGS.get("ENUM_NAME_OVERRIDES", {}), **QPAPER_ENUM_NAME_OVERRIDES}
+   QPAPER_FRONTEND_URL = "https://<erp web app>"          # the PDF worker opens the print screen here
+   QPAPER_PRINT_PATH = "/question-papers/print/{id}"      # where the React route is mounted
+   QPAPER_DB_SSLROOTCERT = "<path to Supabase CA cert>"   # checks the banks' TLS certificate (verify-full)
+   # optional: QPAPER_PERMISSION_CLASSES = ["..."]  (default: REST_FRAMEWORK DEFAULT_PERMISSION_CLASSES)
+   # optional: QPAPER_OWNER_ONLY = True             (each user sees only the papers they made)
+   ```
+   The bank links are read from the environment: `DB_PHY_11_URL`, `DB_PHY_12_URL`, `DB_CHEM_11_URL`, `DB_CHEM_12_URL`,
+   `DB_MATH_11_URL`, `DB_MATH_12_URL`, `DB_BIO_11_URL`, `DB_BIO_12_URL`, `DB_QBP_CONTROL_PG` (or set `QPAPER_BANK_URLS`).
+4. `urls.py`: `path("api/qpaper/", include("qpaper.urls"))`
+5. `python manage.py migrate qpaper` (3 tables: `qpaper_paper`, `qpaper_questionsnapshot`, `qpaper_pdfjob`).
+6. The Celery worker finds `qpaper.tasks` through `autodiscover_tasks()`.
 
-- Set A is the base paper (the order you built).
-- Sets B-H shuffle questions **within each subject** and shuffle the 4 options of each MCQ.
-- Options stay in place when they refer to each other ("All of the above", "Both (1) and (2)",
-  "None of these") or when *Keep option order in all sets* is ticked on the question.
-- Each set is tried 30 times and the one that differs most from the sets before it is kept
-  (fewest questions at the same number, fewest identical answers at the same number).
-- The shuffle is seeded and saved, so reopening or reprinting a paper gives the same sets.
-- Solutions are stored once per question; a question that is Q1 in Set A and Q19 in Set D shows
-  its solution and its Set D answer under Q19 in Set D.
+### Frontend (React + TypeScript)
 
-## Files
+1. Copy `frontend/src/features/qpaper/` into the web app's `src/features/`.
+2. `npm install katex` (React, React DOM and React Router 6.4+ are already there).
+3. Add the route and, once at start-up, the API address:
+   ```tsx
+   import { QPaperRoutes, configureQPaper } from "@/features/qpaper";
+   configureQPaper({ apiUrl: import.meta.env.VITE_API_URL, basePath: "/question-papers" });
+   <Route path="/question-papers/*" element={<QPaperRoutes />} />
+   ```
+   Requests send cookies (`credentials: "include"`) and Django's `X-CSRFToken`; `configureQPaper({ headers })` can add
+   any other header the ERP's login needs.
+4. The module's TypeScript types come from the API schema: after changing the API run
+   `python manage.py spectacular --format openapi-json --file openapi.json` and `npm run gen:api`.
+
+Styles: everything is scoped under `.qp`, and every class and CSS variable starts with `qp-`, so the module cannot
+change the ERP's look and the ERP's global styles cannot break the module (checked by the click-through test).
+Theme: SIR MV maroon, red and gold (Poppins headings, Inter text), green for chosen questions.
+
+## Running it on its own (development)
 
 ```
-server/app.py          FastAPI: serves web/, POST /api/convert, GET /api/ocr/status
-server/glm_reader.py   offline GLM-OCR reader (method of the team OCR repo; keeps LaTeX), option splitter
-web/index.html         the app (no build step)
-web/js/store.js        DATA LAYER: swap for the main app's API. Schema documented at the top.
-web/js/question-form.js  question form (video layout)
-web/js/crop-modal.js   crop window
-web/js/diagram.js      diagram label editor
-web/js/shuffle.js      sets A-H, key mapping, swap/move
-web/js/paper.js        A4 layout and page cutting (header, 2 columns, footer)
-web/js/keysheet.js     all-sets key page + .xlsx export
-web/js/app.js          pages, reshuffle window, bulk print
-web/css/paper.css      printed paper styles
+cd backend
+py -3.11 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+copy .env.example .env          # fill in the bank links
+.venv\Scripts\python manage.py migrate
+.venv\Scripts\python manage.py runserver 127.0.0.1:8000
+
+cd frontend
+npm install
+npm run dev                     # http://localhost:5173 (forwards /api and /media to Django)
 ```
 
-Libraries load from cdnjs: KaTeX 0.16.9, Cropper.js 1.6.2, pdf.js 3.11.174, ExcelJS 4.4.0.
+Without `REDIS_URL` the cache is in memory and PDF jobs run inside the web process.
+
+## Checks (all must pass before integrating)
+
+```
+cd backend
+.venv\Scripts\python manage.py test qpaper          # 66 tests, separate test database, banks replaced by fakes
+.venv\Scripts\python -m ruff check .
+.venv\Scripts\python manage.py makemigrations --check --dry-run
+.venv\Scripts\python manage.py spectacular --validate --fail-on-warn --format openapi-json --file ../frontend/openapi.json
+
+cd frontend
+npm run check        # generate types, typecheck (strict), lint (0 warnings), unit tests, build
+npm run e2e          # full click-through in Chrome on its own servers and throw-away database (real banks, read-only)
+```
+
+## Patterns
+
+`qpaper/patterns/jee-advanced.json`: one entry per year and paper with sections, question types, counts and the
+marking scheme (full / partial / zero / negative). A new year is added as data. Checked on 2026-12-13 against the
+section boxes of the official papers (jeeadv.ac.in) and the question counts on ExamSide. **2014 is marked
+unverified**: the official 2014 file prints no marking scheme; the app shows this.
+`neet.json` (NEET UG 2026 bulletin) and `jee-main.json` (JEE Main 2027 bulletin). The Botany/Zoology split of
+Biology (`biology-split.json`) is an editable default: the bulletin gives Biology as one block of 90 questions.
+
+## The question banks are read-only
+
+The banks belong to the college system in use. `qpaper/banks.py` only runs SELECT: each statement is checked first
+and every connection is opened read-only. It uses psycopg (pooled) and falls back to the pure-Python pg8000 driver where
+the psycopg binary cannot load. Pictures inside bank text (`{{IMG::...}}`) are taken out in one linear pass
+and served on demand; when a question is saved into a paper its pictures are copied to file storage (R2).
+
+What the banks hold (checked 2026-12-13): almost all single correct, numerical, assertion-reason, statement-based and
+matching-list questions; very few one-or-more-correct; **no paragraph or matrix-match questions**, so those JEE
+Advanced slots cannot be filled from the banks today (the app says so). The grand test bank held one source
+("JEE Main", 75 questions).

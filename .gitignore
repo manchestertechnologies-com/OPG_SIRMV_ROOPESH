@@ -1,6 +1,22 @@
-.venv/
+# secrets: never commit
+.env
+.env.*
+!.env.example
+
+# local databases and files (never commit a SQLite file)
+*.sqlite3
+*.sqlite3-*
+*.db
+backend/data/
+
+# Python
+backend/.venv/
 __pycache__/
 *.pyc
-.env
-certs/*.crt
-certs/*.pem
+.ruff_cache/
+
+# Node
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+test-results/

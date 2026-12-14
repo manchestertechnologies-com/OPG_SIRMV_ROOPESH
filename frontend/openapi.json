@@ -1,0 +1,1790 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "Question papers API",
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/api/qpaper/bank-image/{bank}/{qid}/{field}/{n}/": {
+            "get": {
+                "operationId": "api_qpaper_bank_image_retrieve",
+                "description": "A picture from inside a bank question (read on demand; cached for a long time by the browser and CDN).",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "bank",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "field",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "n",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "qid",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "image/*": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/qpaper/bank/chapters/": {
+            "get": {
+                "operationId": "api_qpaper_bank_chapters_list",
+                "description": "Permissions are read when a request comes in (not when this module is imported), from\nQPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK[\"DEFAULT_PERMISSION_CLASSES\"].",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "subject",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/QPaperChapter"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/qpaper/bank/questions/": {
+            "post": {
+                "operationId": "api_qpaper_bank_questions_create",
+                "description": "Questions for a slot of a section: only questions of the right type come back.",
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperBrowseRequestRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperBrowseRequestRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperBrowseRequestRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QPaperQuestionPage"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/qpaper/bank/swap/": {
+            "post": {
+                "operationId": "api_qpaper_bank_swap_create",
+                "description": "Questions of the same chapter and type as one slot's question.",
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperSwapRequestRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperSwapRequestRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperSwapRequestRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QPaperQuestionPage"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/qpaper/grand/": {
+            "get": {
+                "operationId": "api_qpaper_grand_list",
+                "description": "Permissions are read when a request comes in (not when this module is imported), from\nQPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK[\"DEFAULT_PERMISSION_CLASSES\"].",
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/QPaperGrandPaper"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/qpaper/grand/{n}/": {
+            "get": {
+                "operationId": "api_qpaper_grand_retrieve",
+                "description": "Permissions are read when a request comes in (not when this module is imported), from\nQPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK[\"DEFAULT_PERMISSION_CLASSES\"].",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "n",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QPaperGrandPaper"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/qpaper/papers/": {
+            "get": {
+                "operationId": "api_qpaper_papers_list",
+                "description": "Permissions are read when a request comes in (not when this module is imported), from\nQPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK[\"DEFAULT_PERMISSION_CLASSES\"].",
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/QPaperPaperList"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "api_qpaper_papers_create",
+                "description": "Permissions are read when a request comes in (not when this module is imported), from\nQPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK[\"DEFAULT_PERMISSION_CLASSES\"].",
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperPaperCreateRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperPaperCreateRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperPaperCreateRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QPaperPaper"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/qpaper/papers/{id}/": {
+            "get": {
+                "operationId": "api_qpaper_papers_retrieve",
+                "description": "Permissions are read when a request comes in (not when this module is imported), from\nQPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK[\"DEFAULT_PERMISSION_CLASSES\"].",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "print_token",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QPaperPaper"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "api_qpaper_papers_partial_update",
+                "description": "Permissions are read when a request comes in (not when this module is imported), from\nQPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK[\"DEFAULT_PERMISSION_CLASSES\"].",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedQPaperPaperRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedQPaperPaperRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedQPaperPaperRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QPaperPaper"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "api_qpaper_papers_destroy",
+                "description": "Permissions are read when a request comes in (not when this module is imported), from\nQPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK[\"DEFAULT_PERMISSION_CLASSES\"].",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/qpaper/papers/{id}/autofill/": {
+            "post": {
+                "operationId": "api_qpaper_papers_autofill_create",
+                "description": "Permissions are read when a request comes in (not when this module is imported), from\nQPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK[\"DEFAULT_PERMISSION_CLASSES\"].",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperAutofillRequestRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperAutofillRequestRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperAutofillRequestRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QPaperAutofillResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/qpaper/papers/{id}/pdf/": {
+            "post": {
+                "operationId": "api_qpaper_papers_pdf_create",
+                "description": "Permissions are read when a request comes in (not when this module is imported), from\nQPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK[\"DEFAULT_PERMISSION_CLASSES\"].",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperPdfRequestRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperPdfRequestRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperPdfRequestRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "202": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QPaperPdfJob"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/qpaper/papers/{id}/subjects/{si}/": {
+            "put": {
+                "operationId": "api_qpaper_papers_subjects_update",
+                "description": "'Save and go back': save one subject's slots.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "si",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperSubjectSaveRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperSubjectSaveRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperSubjectSaveRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QPaperPaper"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/qpaper/patterns/": {
+            "get": {
+                "operationId": "api_qpaper_patterns_retrieve",
+                "description": "Permissions are read when a request comes in (not when this module is imported), from\nQPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK[\"DEFAULT_PERMISSION_CLASSES\"].",
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QPaperPatterns"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/qpaper/pdf-jobs/{id}/": {
+            "get": {
+                "operationId": "api_qpaper_pdf_jobs_retrieve",
+                "description": "Permissions are read when a request comes in (not when this module is imported), from\nQPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK[\"DEFAULT_PERMISSION_CLASSES\"].",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QPaperPdfJob"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/qpaper/status/": {
+            "get": {
+                "operationId": "api_qpaper_status_retrieve",
+                "description": "Permissions are read when a request comes in (not when this module is imported), from\nQPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK[\"DEFAULT_PERMISSION_CLASSES\"].",
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QPaperStatus"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/qpaper/structure/": {
+            "post": {
+                "operationId": "api_qpaper_structure_create",
+                "description": "The pre-filled structure for the details screen.",
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperStructureRequestRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperStructureRequestRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperStructureRequestRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QPaperStructure"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/qpaper/structure/new-section/": {
+            "post": {
+                "operationId": "api_qpaper_structure_new_section_create",
+                "description": "A new custom section (default marks for its type).",
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperNewSectionRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperNewSectionRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperNewSectionRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/qpaper/structure/refresh/": {
+            "post": {
+                "operationId": "api_qpaper_structure_refresh_create",
+                "description": "Re-check edited counts and marks, and rebuild each section's printed instructions.",
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": {}
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": {}
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": {}
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/schema/": {
+            "get": {
+                "operationId": "api_schema_retrieve",
+                "description": "OpenApi3 schema for this API. Format can be selected via content negotiation.\n\n- YAML: application/vnd.oai.openapi\n- JSON: application/vnd.oai.openapi+json",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "format",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "json",
+                                "yaml"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "lang",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "af",
+                                "ar",
+                                "ar-dz",
+                                "ast",
+                                "az",
+                                "be",
+                                "bg",
+                                "bn",
+                                "br",
+                                "bs",
+                                "ca",
+                                "ckb",
+                                "cs",
+                                "cy",
+                                "da",
+                                "de",
+                                "dsb",
+                                "el",
+                                "en",
+                                "en-au",
+                                "en-gb",
+                                "eo",
+                                "es",
+                                "es-ar",
+                                "es-co",
+                                "es-mx",
+                                "es-ni",
+                                "es-ve",
+                                "et",
+                                "eu",
+                                "fa",
+                                "fi",
+                                "fr",
+                                "fy",
+                                "ga",
+                                "gd",
+                                "gl",
+                                "he",
+                                "hi",
+                                "hr",
+                                "hsb",
+                                "hu",
+                                "hy",
+                                "ia",
+                                "id",
+                                "ig",
+                                "io",
+                                "is",
+                                "it",
+                                "ja",
+                                "ka",
+                                "kab",
+                                "kk",
+                                "km",
+                                "kn",
+                                "ko",
+                                "ky",
+                                "lb",
+                                "lt",
+                                "lv",
+                                "mk",
+                                "ml",
+                                "mn",
+                                "mr",
+                                "ms",
+                                "my",
+                                "nb",
+                                "ne",
+                                "nl",
+                                "nn",
+                                "os",
+                                "pa",
+                                "pl",
+                                "pt",
+                                "pt-br",
+                                "ro",
+                                "ru",
+                                "sk",
+                                "sl",
+                                "sq",
+                                "sr",
+                                "sr-latn",
+                                "sv",
+                                "sw",
+                                "ta",
+                                "te",
+                                "tg",
+                                "th",
+                                "tk",
+                                "tr",
+                                "tt",
+                                "udm",
+                                "ug",
+                                "uk",
+                                "ur",
+                                "uz",
+                                "vi",
+                                "zh-hans",
+                                "zh-hant"
+                            ]
+                        }
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/vnd.oai.openapi": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
+                            },
+                            "application/yaml": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
+                            },
+                            "application/vnd.oai.openapi+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "BlankEnum": {
+                "enum": [
+                    ""
+                ]
+            },
+            "PatchedQPaperPaperRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                    },
+                    "exam_label": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "duration_min": {
+                        "type": "integer",
+                        "maximum": 9223372036854775807,
+                        "minimum": 0,
+                        "format": "int64"
+                    },
+                    "klass": {
+                        "type": "string",
+                        "title": "Class",
+                        "maxLength": 100
+                    },
+                    "institute": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "settings": {}
+                }
+            },
+            "QPaperAutofillRequestRequest": {
+                "type": "object",
+                "properties": {
+                    "subject_index": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "chapters": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QPaperChapterRefRequest"
+                        }
+                    },
+                    "slots": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "nullable": true,
+                                "minLength": 1
+                            }
+                        }
+                    },
+                    "difficulty": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer",
+                            "minimum": 0
+                        }
+                    },
+                    "types": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer",
+                            "minimum": 0
+                        }
+                    },
+                    "seed": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "chapters",
+                    "subject_index"
+                ]
+            },
+            "QPaperAutofillResponse": {
+                "type": "object",
+                "properties": {
+                    "fills": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": {}
+                        }
+                    },
+                    "shortfalls": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "questions": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "object",
+                            "additionalProperties": {}
+                        }
+                    }
+                },
+                "required": [
+                    "fills",
+                    "questions",
+                    "shortfalls"
+                ]
+            },
+            "QPaperBrowseRequestRequest": {
+                "type": "object",
+                "properties": {
+                    "paper_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "section_id": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "chapters": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QPaperChapterRefRequest"
+                        }
+                    },
+                    "topic": {
+                        "type": "string"
+                    },
+                    "difficulty": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/QPaperDifficultyEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/BlankEnum"
+                            }
+                        ]
+                    },
+                    "sub_kind": {
+                        "type": "string"
+                    },
+                    "search": {
+                        "type": "string"
+                    },
+                    "hide_used": {
+                        "type": "boolean",
+                        "default": false
+                    },
+                    "offset": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "default": 0
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "maximum": 100,
+                        "minimum": 1,
+                        "default": 30
+                    }
+                },
+                "required": [
+                    "chapters",
+                    "paper_id",
+                    "section_id"
+                ]
+            },
+            "QPaperChapter": {
+                "type": "object",
+                "properties": {
+                    "bank": {
+                        "type": "string"
+                    },
+                    "klass": {
+                        "type": "string"
+                    },
+                    "chapter": {
+                        "type": "string"
+                    },
+                    "count": {
+                        "type": "integer"
+                    },
+                    "topics": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": {}
+                        }
+                    }
+                },
+                "required": [
+                    "bank",
+                    "chapter",
+                    "count",
+                    "klass",
+                    "topics"
+                ]
+            },
+            "QPaperChapterRefRequest": {
+                "type": "object",
+                "properties": {
+                    "bank": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "chapter": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bank",
+                    "chapter"
+                ]
+            },
+            "QPaperDifficultyEnum": {
+                "enum": [
+                    "easy",
+                    "medium",
+                    "hard"
+                ],
+                "type": "string",
+                "description": "* `easy` - Easy\n* `medium` - Medium\n* `hard` - Hard"
+            },
+            "QPaperExamEnum": {
+                "enum": [
+                    "neet",
+                    "jee-main",
+                    "jee-advanced",
+                    "custom",
+                    "assignment"
+                ],
+                "type": "string",
+                "description": "* `neet` - NEET\n* `jee-main` - JEE Main\n* `jee-advanced` - JEE Advanced\n* `custom` - Custom\n* `assignment` - Assignment"
+            },
+            "QPaperGrandPaper": {
+                "type": "object",
+                "properties": {
+                    "n": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string"
+                    },
+                    "count": {
+                        "type": "integer"
+                    },
+                    "subjects": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "questions": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": {}
+                        }
+                    }
+                },
+                "required": [
+                    "count",
+                    "n",
+                    "source",
+                    "subjects",
+                    "title"
+                ]
+            },
+            "QPaperNewSectionRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/QPaperSectionTypeEnum"
+                    },
+                    "count": {
+                        "type": "integer",
+                        "maximum": 300,
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "count",
+                    "name",
+                    "type"
+                ]
+            },
+            "QPaperPaper": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "exam_label": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "duration_min": {
+                        "type": "integer",
+                        "maximum": 9223372036854775807,
+                        "minimum": 0,
+                        "format": "int64"
+                    },
+                    "klass": {
+                        "type": "string",
+                        "title": "Class",
+                        "maxLength": 100
+                    },
+                    "institute": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "structure": {
+                        "readOnly": true
+                    },
+                    "slots": {
+                        "readOnly": true
+                    },
+                    "settings": {},
+                    "percent": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "question_count": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "questions": {
+                        "type": "object",
+                        "additionalProperties": {},
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "id",
+                    "name",
+                    "percent",
+                    "question_count",
+                    "questions",
+                    "slots",
+                    "structure",
+                    "updated_at"
+                ]
+            },
+            "QPaperPaperCreateRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                    },
+                    "exam_label": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "duration_min": {
+                        "type": "integer",
+                        "maximum": 600,
+                        "minimum": 5
+                    },
+                    "klass": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "institute": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "structure": {}
+                },
+                "required": [
+                    "name",
+                    "structure"
+                ]
+            },
+            "QPaperPaperList": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "exam_label": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "klass": {
+                        "type": "string",
+                        "title": "Class",
+                        "maxLength": 100
+                    },
+                    "duration_min": {
+                        "type": "integer",
+                        "maximum": 9223372036854775807,
+                        "minimum": 0,
+                        "format": "int64"
+                    },
+                    "percent": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "question_count": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "verified": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "percent",
+                    "question_count",
+                    "updated_at",
+                    "verified"
+                ]
+            },
+            "QPaperPatterns": {
+                "type": "object",
+                "properties": {
+                    "jeeAdvanced": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": {}
+                        }
+                    },
+                    "neet": {
+                        "type": "object",
+                        "additionalProperties": {}
+                    },
+                    "jeeMain": {
+                        "type": "object",
+                        "additionalProperties": {}
+                    }
+                },
+                "required": [
+                    "jeeAdvanced",
+                    "jeeMain",
+                    "neet"
+                ]
+            },
+            "QPaperPdfJob": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "paper": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "view": {
+                        "type": "string",
+                        "maxLength": 20
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/QPaperPdfStatusEnum"
+                    },
+                    "pages": {
+                        "type": "integer",
+                        "maximum": 9223372036854775807,
+                        "minimum": 0,
+                        "format": "int64",
+                        "nullable": true
+                    },
+                    "error": {
+                        "type": "string"
+                    },
+                    "file_url": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "file_url",
+                    "id",
+                    "paper"
+                ]
+            },
+            "QPaperPdfRequestRequest": {
+                "type": "object",
+                "properties": {
+                    "view": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/QPaperViewEnum"
+                            }
+                        ],
+                        "default": "paper"
+                    }
+                }
+            },
+            "QPaperPdfStatusEnum": {
+                "enum": [
+                    "queued",
+                    "running",
+                    "done",
+                    "failed"
+                ],
+                "type": "string",
+                "description": "* `queued` - Queued\n* `running` - Running\n* `done` - Done\n* `failed` - Failed"
+            },
+            "QPaperQuestionPage": {
+                "type": "object",
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": {}
+                        }
+                    }
+                },
+                "required": [
+                    "items",
+                    "total"
+                ]
+            },
+            "QPaperSectionTypeEnum": {
+                "enum": [
+                    "single",
+                    "multi",
+                    "integer",
+                    "numerical",
+                    "match"
+                ],
+                "type": "string",
+                "description": "* `single` - Single correct\n* `multi` - One or more correct\n* `integer` - Integer\n* `numerical` - Numerical\n* `match` - Matching lists"
+            },
+            "QPaperStatus": {
+                "type": "object",
+                "properties": {
+                    "banks": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "grand": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "banks",
+                    "grand"
+                ]
+            },
+            "QPaperStructure": {
+                "type": "object",
+                "properties": {
+                    "structure": {
+                        "type": "object",
+                        "additionalProperties": {}
+                    },
+                    "examLabel": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "examLabel",
+                    "structure"
+                ]
+            },
+            "QPaperStructureRequestRequest": {
+                "type": "object",
+                "properties": {
+                    "exam": {
+                        "$ref": "#/components/schemas/QPaperExamEnum"
+                    },
+                    "paper_id": {
+                        "type": "string",
+                        "description": "JEE Advanced year-paper, e.g. 2019-2"
+                    },
+                    "subjects": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "description": "Assignment subjects"
+                    }
+                },
+                "required": [
+                    "exam"
+                ]
+            },
+            "QPaperSubjectSaveRequest": {
+                "type": "object",
+                "properties": {
+                    "slots": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "nullable": true,
+                                "minLength": 1
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "slots"
+                ]
+            },
+            "QPaperSwapRequestRequest": {
+                "type": "object",
+                "properties": {
+                    "paper_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "section_id": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "key": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "in_paper": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "minLength": 1
+                        }
+                    }
+                },
+                "required": [
+                    "key",
+                    "paper_id",
+                    "section_id"
+                ]
+            },
+            "QPaperViewEnum": {
+                "enum": [
+                    "paper",
+                    "answers",
+                    "key",
+                    "solutions"
+                ],
+                "type": "string",
+                "description": "* `paper` - Question paper\n* `answers` - Paper with answers\n* `key` - Answer key\n* `solutions` - Solutions"
+            }
+        },
+        "securitySchemes": {
+            "cookieAuth": {
+                "type": "apiKey",
+                "in": "cookie",
+                "name": "sessionid"
+            }
+        }
+    }
+}
