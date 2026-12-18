@@ -57,6 +57,44 @@ class QuestionSnapshot(models.Model):
         return self.key
 
 
+class OwnQuestion(models.Model):
+    """A question the college's teachers typed in or scanned (cropped from a paper and read by the reader).
+    It lives in this app's database, never in the read-only banks, and is offered next to the bank questions
+    when a paper is made. Its key in a paper is "OWN:<id>"."""
+
+    class Source(models.TextChoices):  # same values as qpaper.choices.QUESTION_SOURCES
+        TYPED = "typed", "Typed"
+        SCANNED = "scanned", "Scanned"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    subject = models.CharField(max_length=40)
+    klass = models.CharField("class", max_length=10, blank=True)
+    chapter = models.CharField(max_length=200)
+    topic = models.CharField(max_length=200, blank=True)
+    # single | multi | integer | numerical (the slot types a typed question can fill)
+    kind = models.CharField(max_length=12, default="single")
+    # mcq | assertion_reason | statement (single / multi only)
+    sub_kind = models.CharField(max_length=20, blank=True, default="mcq")
+    difficulty = models.CharField(max_length=10, blank=True)
+    text = models.TextField(blank=True)                 # maths as $...$; pictures as [[img:N]] markers into images
+    images = models.JSONField(default=list, blank=True)  # picture URLs (file storage)
+    options = models.JSONField(default=list, blank=True)  # [{"text", "images"}] x 4 (single / multi)
+    answer = models.CharField(max_length=40, blank=True)  # "B", "AC", or the value of an integer / numerical answer
+    solution = models.TextField(blank=True)
+    solution_images = models.JSONField(default=list, blank=True)
+    source = models.CharField(max_length=10, choices=Source.choices, default=Source.TYPED)
+    created_by = models.ForeignKey(django_settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="qpaper_questions")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["subject", "chapter"], name="qpaper_own_subj_ch")]
+
+    def __str__(self) -> str:
+        return f"{self.subject} · {self.chapter} · {self.text[:40]}"
+
+
 class PdfJob(models.Model):
     class Status(models.TextChoices):  # same values as qpaper.choices.PDF_STATUS
         QUEUED = "queued", "Queued"

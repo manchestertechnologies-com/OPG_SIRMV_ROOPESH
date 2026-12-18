@@ -4,6 +4,14 @@ import type { components } from "./schema";
 
 export type PaperListItem = components["schemas"]["QPaperPaperList"];
 export type PdfJob = components["schemas"]["QPaperPdfJob"];
+export type Status = components["schemas"]["QPaperStatus"];
+export type OcrMode = components["schemas"]["QPaperOcrModeEnum"];
+export type OcrResult = components["schemas"]["QPaperOcrResult"];
+export type OwnKind = components["schemas"]["QPaperQuestionKindEnum"];
+/** A question typed in or scanned by a teacher (stored in this app's database). */
+export type OwnQuestion = Omit<components["schemas"]["QPaperOwnQuestion"], "question"> & { question: Question };
+export type OwnQuestionInput = Pick<components["schemas"]["QPaperOwnQuestionRequest"],
+  "subject" | "klass" | "chapter" | "topic" | "kind" | "sub_kind" | "difficulty" | "text" | "images" | "options" | "answer" | "solution" | "solution_images" | "source">;
 export type Chapter = Omit<components["schemas"]["QPaperChapter"], "topics"> & { topics: { topic: string; count: number }[] };
 
 export type SectionType = "single" | "multi" | "integer" | "numerical" | "match" | "matrix" | "paragraph";

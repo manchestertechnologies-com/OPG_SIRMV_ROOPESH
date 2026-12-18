@@ -1,7 +1,10 @@
 // Typed calls to the Django API. Cookies are sent (credentials: "include") and Django's CSRF token is added to
 // writes, so it works with the ERP's cookie-based login.
 import { qpConfig } from "../config";
-import type { AutofillResult, Chapter, GrandPaper, Paper, PaperListItem, Patterns, PdfJob, QuestionPage, Section, Slots, Structure } from "./types";
+import type {
+  AutofillResult, Chapter, GrandPaper, OcrMode, OcrResult, OwnQuestion, OwnQuestionInput, Paper, PaperListItem, Patterns, PdfJob, QuestionPage, Section, Slots,
+  Status, Structure,
+} from "./types";
 
 export class ApiError extends Error {
   constructor(message: string, public status: number) {
@@ -78,4 +81,15 @@ export const api = {
 
   grand: () => call<GrandPaper[]>("/grand/"),
   grandPaper: (n: number) => call<GrandPaper>(`/grand/${n}/`),
+
+  status: () => call<Status>("/status/"),
+  ownQuestions: (query: Record<string, string> = {}) => call<OwnQuestion[]>("/questions/", { query }),
+  ownQuestion: (id: string) => call<OwnQuestion>(`/questions/${id}/`),
+  createOwnQuestion: (body: OwnQuestionInput) => call<OwnQuestion>("/questions/", { method: "POST", body }),
+  updateOwnQuestion: (id: string, body: Partial<OwnQuestionInput>) => call<OwnQuestion>(`/questions/${id}/`, { method: "PATCH", body }),
+  deleteOwnQuestion: (id: string) => call<void>(`/questions/${id}/`, { method: "DELETE" }),
+  /** Read a crop of a scanned paper (data URL). */
+  ocrRead: (image: string, mode: OcrMode) => call<OcrResult>("/ocr/read/", { method: "POST", body: { image, mode } }),
+  /** Store a cropped picture; returns its URL. */
+  uploadImage: (image: string) => call<{ url: string }>("/images/", { method: "POST", body: { image } }),
 };

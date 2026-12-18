@@ -1,8 +1,11 @@
+import math
+
 from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
-from . import choices
-from .models import Paper, PdfJob
+from . import choices, own
+from .engine.score import parse_number
+from .models import OwnQuestion, Paper, PdfJob
 
 
 @extend_schema_serializer(component_name="QPaperPaperList")
@@ -156,6 +159,90 @@ class GrandPaperSerializer(serializers.Serializer):
     count = serializers.IntegerField()
     subjects = serializers.ListField(child=serializers.CharField())
     questions = serializers.ListField(child=serializers.DictField(), required=False)
+
+
+@extend_schema_serializer(component_name="QPaperOption")
+class OptionSerializer(serializers.Serializer):
+    text = serializers.CharField(allow_blank=True, default="")
+    images = serializers.ListField(child=serializers.CharField(), required=False, default=list)
+
+
+@extend_schema_serializer(component_name="QPaperOwnQuestion")
+class OwnQuestionSerializer(serializers.ModelSerializer):
+    """A question typed in or scanned by a teacher. `question` is the same shape the papers use."""
+
+    kind = serializers.ChoiceField(choices=choices.QUESTION_KINDS)
+    sub_kind = serializers.ChoiceField(choices=choices.QUESTION_SUB_KINDS, required=False, default="mcq")
+    difficulty = serializers.ChoiceField(choices=choices.DIFFICULTIES, required=False, allow_blank=True, default="")
+    source = serializers.ChoiceField(choices=choices.QUESTION_SOURCES, required=False, default="typed")
+    images = serializers.ListField(child=serializers.CharField(), required=False, default=list)
+    options = OptionSerializer(many=True, required=False, default=list)
+    solution_images = serializers.ListField(child=serializers.CharField(), required=False, default=list)
+    key = serializers.SerializerMethodField()
+    question = serializers.SerializerMethodField()
+
+    class Meta:
+        model = OwnQuestion
+        fields = ["id", "key", "subject", "klass", "chapter", "topic", "kind", "sub_kind", "difficulty", "text", "images", "options",
+                  "answer", "solution", "solution_images", "source", "question", "created_at", "updated_at"]
+        read_only_fields = ["id", "key", "question", "created_at", "updated_at"]
+
+    def get_key(self, obj: OwnQuestion) -> str:
+        return f"{own.PREFIX}{obj.pk}"
+
+    def get_question(self, obj: OwnQuestion) -> dict:
+        return own.to_question(obj)
+
+    def validate(self, d):
+        merged = {**({f: getattr(self.instance, f) for f in ("kind", "text", "images", "options", "answer", "subject", "chapter")} if self.instance else {}), **d}
+        for f in ("subject", "chapter"):
+            if not str(merged.get(f) or "").strip():
+                raise serializers.ValidationError({f: "This is needed."})
+        if not str(merged.get("text") or "").strip() and not merged.get("images"):
+            raise serializers.ValidationError({"text": "Write or scan the question."})
+        kind, ans = merged.get("kind"), str(merged.get("answer") or "").strip().upper().replace(",", "").replace(" ", "")
+        if kind in ("single", "multi"):
+            opts = merged.get("options") or []
+            if len(opts) != 4 or any(not str(o.get("text") or "").strip() and not o.get("images") for o in opts):
+                raise serializers.ValidationError({"options": "Fill in all four options."})
+            if not ans or any(c not in "ABCD" for c in ans) or len(set(ans)) != len(ans):
+                raise serializers.ValidationError({"answer": "Tick the correct option."})
+            if kind == "single" and len(ans) != 1:
+                raise serializers.ValidationError({"answer": "A single-correct question has exactly one correct option."})
+            d["answer"] = "".join(sorted(ans))
+        else:
+            d["options"] = []
+            val = parse_number(str(merged.get("answer") or ""))
+            if math.isnan(val):
+                raise serializers.ValidationError({"answer": "Enter the answer as a number."})
+            if kind == "integer" and not float(val).is_integer():
+                raise serializers.ValidationError({"answer": "An integer-answer question needs a whole number."})
+            d["answer"] = str(merged.get("answer")).strip()
+            d["sub_kind"] = ""
+        return d
+
+
+@extend_schema_serializer(component_name="QPaperOcrRequest")
+class OcrRequestSerializer(serializers.Serializer):
+    image = serializers.CharField(help_text="The crop as a PNG/JPEG data URL")
+    mode = serializers.ChoiceField(choices=choices.OCR_MODES, default="question_options")
+
+
+@extend_schema_serializer(component_name="QPaperOcrResult")
+class OcrResultSerializer(serializers.Serializer):
+    text = serializers.CharField()
+    images = serializers.ListField(child=serializers.CharField())
+    question = serializers.CharField(allow_blank=True)
+    questionImages = serializers.ListField(child=serializers.CharField())  # noqa: N815 (JSON field name)
+    options = OptionSerializer(many=True)
+    solution = serializers.CharField(allow_blank=True)
+    solutionImages = serializers.ListField(child=serializers.CharField())  # noqa: N815
+    seconds = serializers.FloatField()
+
+
+@extend_schema_serializer(component_name="QPaperImageUpload")
+class ImageUploadSerializer(serializers.Serializer):
+    image = serializers.CharField(help_text="A PNG/JPEG/WebP/GIF data URL, at most 8 MB")
 
 
 @extend_schema_serializer(component_name="QPaperPdfRequest")

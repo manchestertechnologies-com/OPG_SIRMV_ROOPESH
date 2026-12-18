@@ -3,6 +3,16 @@
 Make a complete, correctly marked NEET, JEE Main, JEE Advanced (any year 2014-2024, Paper 1 or 2, or Custom)
 or assignment paper in a few minutes, from the college's question banks.
 
+Each subject of a paper is filled three ways:
+
+- **Auto fetch**: every empty slot filled from the ticked chapters (difficulty and question-type split).
+- **Manual fetch**: browse the ticked chapters and add questions one by one.
+- **Write or scan new**: type a question, or press **Scan / crop** beside a field to crop it from a scanned paper (PDF or
+  image). The crop is read online (Mathpix, the reader the college's OCR app uses): text and maths come back as `$…$`,
+  drawings are cut out as pictures, and "Question & Options" splits the four options. The question is saved to this
+  app's database (**Question bank** tab, table `qpaper_ownquestion`) and put in the paper. Saved questions show up in
+  every paper of that subject under "Your own questions", for auto and manual fetch too.
+
 Built on the ERP's stack (SIR MV Campus ERP Final Tech Stack, Dec 2026):
 
 | Layer | Here |
@@ -20,7 +30,7 @@ Built on the ERP's stack (SIR MV Campus ERP Final Tech Stack, Dec 2026):
 
 1. Copy `backend/qpaper/` into the Django project.
 2. Requirements (most are already in the ERP): `djangorestframework`, `drf-spectacular`, `psycopg[binary]`, `psycopg-pool`,
-   `celery`, `playwright` (see `backend/requirements.txt`). On the Celery worker run `playwright install --with-deps chromium`
+   `celery`, `playwright`, `Pillow` (see `backend/requirements.txt`). On the Celery worker run `playwright install --with-deps chromium`
    once, or set `QPAPER_CHROME_PATH` to an installed Chrome.
 3. `settings.py`:
    ```python
@@ -31,18 +41,24 @@ Built on the ERP's stack (SIR MV Campus ERP Final Tech Stack, Dec 2026):
    QPAPER_PRINT_PATH = "/question-papers/print/{id}"      # where the React route is mounted
    QPAPER_DB_SSLROOTCERT = "<path to Supabase CA cert>"   # checks the banks' TLS certificate (verify-full)
    # optional: QPAPER_PERMISSION_CLASSES = ["..."]  (default: REST_FRAMEWORK DEFAULT_PERMISSION_CLASSES)
-   # optional: QPAPER_OWNER_ONLY = True             (each user sees only the papers they made)
+   # optional: QPAPER_OWNER_ONLY = True             (each user sees only the papers and questions they made)
+   QPAPER_MATHPIX_APP_ID = os.environ["MATHPIX_APP_ID"]    # Scan / crop reader (or set the env vars; never commit the key)
+   QPAPER_MATHPIX_APP_KEY = os.environ["MATHPIX_APP_KEY"]
+   DATA_UPLOAD_MAX_MEMORY_SIZE = 20 * 1024 * 1024       # scanned crops arrive as data URLs (Django's default is 2.5 MB)
    ```
+   Without the Mathpix key everything works except **Convert** in the crop window (it says scanning is not set up);
+   **Question Image** (the crop saved as a picture) and typing still work.
    The bank links are read from the environment: `DB_PHY_11_URL`, `DB_PHY_12_URL`, `DB_CHEM_11_URL`, `DB_CHEM_12_URL`,
    `DB_MATH_11_URL`, `DB_MATH_12_URL`, `DB_BIO_11_URL`, `DB_BIO_12_URL`, `DB_QBP_CONTROL_PG` (or set `QPAPER_BANK_URLS`).
 4. `urls.py`: `path("api/qpaper/", include("qpaper.urls"))`
-5. `python manage.py migrate qpaper` (3 tables: `qpaper_paper`, `qpaper_questionsnapshot`, `qpaper_pdfjob`).
+5. `python manage.py migrate qpaper` (4 tables: `qpaper_paper`, `qpaper_questionsnapshot`, `qpaper_pdfjob`, `qpaper_ownquestion`).
 6. The Celery worker finds `qpaper.tasks` through `autodiscover_tasks()`.
 
 ### Frontend (React + TypeScript)
 
 1. Copy `frontend/src/features/qpaper/` into the web app's `src/features/`.
-2. `npm install katex` (React, React DOM and React Router 6.4+ are already there).
+2. `npm install katex cropperjs@1.6.2 pdfjs-dist@4.10.38` (React, React DOM and React Router 6.4+ are already there).
+   The crop window, Cropper.js and pdf.js load only when a teacher first opens them.
 3. Add the route and, once at start-up, the API address:
    ```tsx
    import { QPaperRoutes, configureQPaper } from "@/features/qpaper";
@@ -79,7 +95,7 @@ Without `REDIS_URL` the cache is in memory and PDF jobs run inside the web proce
 
 ```
 cd backend
-.venv\Scripts\python manage.py test qpaper          # 66 tests, separate test database, banks replaced by fakes
+.venv\Scripts\python manage.py test qpaper          # 77 tests, separate test database, banks and the scan reader replaced by fakes
 .venv\Scripts\python -m ruff check .
 .venv\Scripts\python manage.py makemigrations --check --dry-run
 .venv\Scripts\python manage.py spectacular --validate --fail-on-warn --format openapi-json --file ../frontend/openapi.json

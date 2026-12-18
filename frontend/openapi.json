@@ -268,6 +268,100 @@
                 }
             }
         },
+        "/api/qpaper/images/": {
+            "post": {
+                "operationId": "api_qpaper_images_create",
+                "description": "Store a picture (a cropped diagram) for a question; returns its URL.",
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperImageUploadRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperImageUploadRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperImageUploadRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QPaperImageUrl"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/qpaper/ocr/read/": {
+            "post": {
+                "operationId": "api_qpaper_ocr_read_create",
+                "description": "Read a crop of a scanned paper: text with maths, drawings cut out and stored, options split off.",
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperOcrRequestRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperOcrRequestRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperOcrRequestRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QPaperOcrResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/qpaper/papers/": {
             "get": {
                 "operationId": "api_qpaper_papers_list",
@@ -718,6 +812,233 @@
                 }
             }
         },
+        "/api/qpaper/questions/": {
+            "get": {
+                "operationId": "api_qpaper_questions_list",
+                "description": "Permissions are read when a request comes in (not when this module is imported), from\nQPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK[\"DEFAULT_PERMISSION_CLASSES\"].",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "chapter",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "search",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "source",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "subject",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/QPaperOwnQuestion"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "api_qpaper_questions_create",
+                "description": "Permissions are read when a request comes in (not when this module is imported), from\nQPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK[\"DEFAULT_PERMISSION_CLASSES\"].",
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperOwnQuestionRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperOwnQuestionRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QPaperOwnQuestionRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QPaperOwnQuestion"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/qpaper/questions/{id}/": {
+            "get": {
+                "operationId": "api_qpaper_questions_retrieve",
+                "description": "Permissions are read when a request comes in (not when this module is imported), from\nQPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK[\"DEFAULT_PERMISSION_CLASSES\"].",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QPaperOwnQuestion"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "api_qpaper_questions_partial_update",
+                "description": "Permissions are read when a request comes in (not when this module is imported), from\nQPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK[\"DEFAULT_PERMISSION_CLASSES\"].",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedQPaperOwnQuestionRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedQPaperOwnQuestionRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedQPaperOwnQuestionRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QPaperOwnQuestion"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "api_qpaper_questions_destroy",
+                "description": "Permissions are read when a request comes in (not when this module is imported), from\nQPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK[\"DEFAULT_PERMISSION_CLASSES\"].",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
         "/api/qpaper/status/": {
             "get": {
                 "operationId": "api_qpaper_status_retrieve",
@@ -1065,6 +1386,91 @@
                     ""
                 ]
             },
+            "PatchedQPaperOwnQuestionRequest": {
+                "type": "object",
+                "description": "A question typed in or scanned by a teacher. `question` is the same shape the papers use.",
+                "properties": {
+                    "subject": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                    },
+                    "klass": {
+                        "type": "string",
+                        "title": "Class",
+                        "maxLength": 10
+                    },
+                    "chapter": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                    },
+                    "topic": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/QPaperQuestionKindEnum"
+                    },
+                    "sub_kind": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/QPaperQuestionSubKindEnum"
+                            }
+                        ],
+                        "default": "mcq"
+                    },
+                    "difficulty": {
+                        "default": "",
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/QPaperDifficultyEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/BlankEnum"
+                            }
+                        ]
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "images": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "minLength": 1
+                        }
+                    },
+                    "options": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QPaperOptionRequest"
+                        }
+                    },
+                    "answer": {
+                        "type": "string",
+                        "maxLength": 40
+                    },
+                    "solution": {
+                        "type": "string"
+                    },
+                    "solution_images": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "minLength": 1
+                        }
+                    },
+                    "source": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/QPaperQuestionSourceEnum"
+                            }
+                        ],
+                        "default": "typed"
+                    }
+                }
+            },
             "PatchedQPaperPaperRequest": {
                 "type": "object",
                 "properties": {
@@ -1340,6 +1746,30 @@
                     "title"
                 ]
             },
+            "QPaperImageUploadRequest": {
+                "type": "object",
+                "properties": {
+                    "image": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "A PNG/JPEG/WebP/GIF data URL, at most 8 MB"
+                    }
+                },
+                "required": [
+                    "image"
+                ]
+            },
+            "QPaperImageUrl": {
+                "type": "object",
+                "properties": {
+                    "url": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "url"
+                ]
+            },
             "QPaperNewSectionRequest": {
                 "type": "object",
                 "properties": {
@@ -1361,6 +1791,325 @@
                     "count",
                     "name",
                     "type"
+                ]
+            },
+            "QPaperOcrModeEnum": {
+                "enum": [
+                    "question",
+                    "question_options",
+                    "text",
+                    "solution"
+                ],
+                "type": "string",
+                "description": "* `question` - Question\n* `question_options` - Question and options\n* `text` - Text\n* `solution` - Solution"
+            },
+            "QPaperOcrRequestRequest": {
+                "type": "object",
+                "properties": {
+                    "image": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "The crop as a PNG/JPEG data URL"
+                    },
+                    "mode": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/QPaperOcrModeEnum"
+                            }
+                        ],
+                        "default": "question_options"
+                    }
+                },
+                "required": [
+                    "image"
+                ]
+            },
+            "QPaperOcrResult": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "type": "string"
+                    },
+                    "images": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "question": {
+                        "type": "string"
+                    },
+                    "questionImages": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "options": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QPaperOption"
+                        }
+                    },
+                    "solution": {
+                        "type": "string"
+                    },
+                    "solutionImages": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "seconds": {
+                        "type": "number",
+                        "format": "double"
+                    }
+                },
+                "required": [
+                    "images",
+                    "options",
+                    "question",
+                    "questionImages",
+                    "seconds",
+                    "solution",
+                    "solutionImages",
+                    "text"
+                ]
+            },
+            "QPaperOption": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "type": "string",
+                        "default": ""
+                    },
+                    "images": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "QPaperOptionRequest": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "type": "string",
+                        "default": ""
+                    },
+                    "images": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "minLength": 1
+                        }
+                    }
+                }
+            },
+            "QPaperOwnQuestion": {
+                "type": "object",
+                "description": "A question typed in or scanned by a teacher. `question` is the same shape the papers use.",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "key": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "subject": {
+                        "type": "string",
+                        "maxLength": 40
+                    },
+                    "klass": {
+                        "type": "string",
+                        "title": "Class",
+                        "maxLength": 10
+                    },
+                    "chapter": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "topic": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/QPaperQuestionKindEnum"
+                    },
+                    "sub_kind": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/QPaperQuestionSubKindEnum"
+                            }
+                        ],
+                        "default": "mcq"
+                    },
+                    "difficulty": {
+                        "default": "",
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/QPaperDifficultyEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/BlankEnum"
+                            }
+                        ]
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "images": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "options": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QPaperOption"
+                        }
+                    },
+                    "answer": {
+                        "type": "string",
+                        "maxLength": 40
+                    },
+                    "solution": {
+                        "type": "string"
+                    },
+                    "solution_images": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "source": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/QPaperQuestionSourceEnum"
+                            }
+                        ],
+                        "default": "typed"
+                    },
+                    "question": {
+                        "type": "object",
+                        "additionalProperties": {},
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "chapter",
+                    "created_at",
+                    "id",
+                    "key",
+                    "kind",
+                    "question",
+                    "subject",
+                    "updated_at"
+                ]
+            },
+            "QPaperOwnQuestionRequest": {
+                "type": "object",
+                "description": "A question typed in or scanned by a teacher. `question` is the same shape the papers use.",
+                "properties": {
+                    "subject": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                    },
+                    "klass": {
+                        "type": "string",
+                        "title": "Class",
+                        "maxLength": 10
+                    },
+                    "chapter": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                    },
+                    "topic": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/QPaperQuestionKindEnum"
+                    },
+                    "sub_kind": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/QPaperQuestionSubKindEnum"
+                            }
+                        ],
+                        "default": "mcq"
+                    },
+                    "difficulty": {
+                        "default": "",
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/QPaperDifficultyEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/BlankEnum"
+                            }
+                        ]
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "images": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "minLength": 1
+                        }
+                    },
+                    "options": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QPaperOptionRequest"
+                        }
+                    },
+                    "answer": {
+                        "type": "string",
+                        "maxLength": 40
+                    },
+                    "solution": {
+                        "type": "string"
+                    },
+                    "solution_images": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "minLength": 1
+                        }
+                    },
+                    "source": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/QPaperQuestionSourceEnum"
+                            }
+                        ],
+                        "default": "typed"
+                    }
+                },
+                "required": [
+                    "chapter",
+                    "kind",
+                    "subject"
                 ]
             },
             "QPaperPaper": {
@@ -1633,6 +2382,16 @@
                 "type": "string",
                 "description": "* `queued` - Queued\n* `running` - Running\n* `done` - Done\n* `failed` - Failed"
             },
+            "QPaperQuestionKindEnum": {
+                "enum": [
+                    "single",
+                    "multi",
+                    "integer",
+                    "numerical"
+                ],
+                "type": "string",
+                "description": "* `single` - Single correct\n* `multi` - One or more correct\n* `integer` - Integer\n* `numerical` - Numerical"
+            },
             "QPaperQuestionPage": {
                 "type": "object",
                 "properties": {
@@ -1651,6 +2410,23 @@
                     "items",
                     "total"
                 ]
+            },
+            "QPaperQuestionSourceEnum": {
+                "enum": [
+                    "typed",
+                    "scanned"
+                ],
+                "type": "string",
+                "description": "* `typed` - Typed\n* `scanned` - Scanned"
+            },
+            "QPaperQuestionSubKindEnum": {
+                "enum": [
+                    "mcq",
+                    "assertion_reason",
+                    "statement"
+                ],
+                "type": "string",
+                "description": "* `mcq` - Plain MCQ\n* `assertion_reason` - Assertion-Reason\n* `statement` - Statements I/II"
             },
             "QPaperSectionTypeEnum": {
                 "enum": [
@@ -1674,11 +2450,15 @@
                     },
                     "grand": {
                         "type": "boolean"
+                    },
+                    "ocr": {
+                        "type": "boolean"
                     }
                 },
                 "required": [
                     "banks",
-                    "grand"
+                    "grand",
+                    "ocr"
                 ]
             },
             "QPaperStructure": {

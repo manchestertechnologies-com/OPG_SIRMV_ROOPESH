@@ -1,10 +1,12 @@
 // Choose the questions of one subject: chapters -> auto-fill or pick by hand; swap, remove, move up/down;
 // "Save and go back" saves the subject. Each slot only takes questions of the type its section needs.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api, type ChapterRef } from "../api/client";
-import type { Chapter, Paper, Question, Section, Slots } from "../api/types";
+import type { Chapter, OwnKind, OwnQuestion, Paper, Question, Section, Slots } from "../api/types";
 import { useLoad, useUi } from "../components/hooks";
+// "Write or scan new" loads the form only when that tab is first opened
+const QuestionEditor = lazy(() => import("../components/QuestionEditor").then((m) => ({ default: m.QuestionEditor })));
 import { Dialog, Html, Loading, PageHead } from "../components/ui";
 import { paths } from "../lib/paths";
 import { cardHTML, DIFF_LABEL, previewHTML, SUBKINDS, TYPE_LABEL } from "../lib/rich";
@@ -38,7 +40,7 @@ function Editor({ paper, si }: { paper: Paper; si: number }) {
   const [dirty, setDirty] = useState(false);
   const memKey = `qp.ch.${paper.id}.${si}`;
   const [picked, setPicked] = useState<Set<string>>(() => { try { return new Set(JSON.parse(sessionStorage.getItem(memKey) || "[]") as string[]); } catch { return new Set(); } });
-  const [tab, setTab] = useState<"auto" | "hand">("auto");
+  const [tab, setTab] = useState<"auto" | "hand" | "write">("auto");
   const [saving, setSaving] = useState(false);
   const chapters = useLoad(() => api.chapters(sub.name), [sub.name]);
 
@@ -140,15 +142,23 @@ function Editor({ paper, si }: { paper: Paper; si: number }) {
         <div className="qp-sticky">
           <ChapterPicker chapters={chapters.data} error={chapters.error} picked={picked} setPicked={setPicked} />
           <div className="qp-card">
-            <div className="qp-row"><h2>2. Fill the slots</h2><span className="qp-sp" />
-              <button className={`qp-btn qp-sm ${tab === "auto" ? "qp-primary" : ""}`} data-tab="auto" onClick={() => setTab("auto")}>Auto-fill</button>
-              <button className={`qp-btn qp-sm ${tab === "hand" ? "qp-primary" : ""}`} data-tab="hand" onClick={() => setTab("hand")}>Pick by hand</button>
+            <div className="qp-row"><h2>2. Fill the slots</h2></div>
+            <div className="qp-modes" role="tablist" aria-label="How to fill the slots">
+              <button role="tab" aria-selected={tab === "auto"} className={tab === "auto" ? "qp-on" : ""} data-tab="auto" onClick={() => setTab("auto")}>
+                <b>⚡ Auto fetch</b><span>Fills every empty slot from the ticked chapters</span></button>
+              <button role="tab" aria-selected={tab === "hand"} className={tab === "hand" ? "qp-on" : ""} data-tab="hand" onClick={() => setTab("hand")}>
+                <b>✋ Manual fetch</b><span>Pick each question yourself</span></button>
+              <button role="tab" aria-selected={tab === "write"} className={tab === "write" ? "qp-on" : ""} data-tab="write" onClick={() => setTab("write")}>
+                <b>✎ Write or scan new</b><span>Type a question or crop it from a scanned paper</span></button>
             </div>
             {tab === "auto"
               ? <AutoFill paper={paper} si={si} sections={sub.sections} draft={draft} chosen={chosen}
                   onFilled={(r) => { r.forEach(([k, q]) => qmap.current.set(k, q)); }} change={change} firstEmpty={firstEmpty} setTarget={setTarget} />
-              : <PickByHand paper={paper} sections={sub.sections} chapters={chapters.data ?? []} picked={picked} chosen={chosen} target={target}
-                  setTarget={setTarget} draft={draft} change={change} allKeys={allKeys} qmap={qmap.current} firstEmpty={firstEmpty} />}
+              : tab === "hand"
+              ? <PickByHand paper={paper} sections={sub.sections} chapters={chapters.data ?? []} picked={picked} chosen={chosen} target={target}
+                  setTarget={setTarget} draft={draft} change={change} allKeys={allKeys} qmap={qmap.current} firstEmpty={firstEmpty} />
+              : <WriteNew subject={sub.name} sections={sub.sections} target={target} setTarget={setTarget} draft={draft} change={change}
+                  firstEmpty={firstEmpty} qmap={qmap.current} onSaved={() => chapters.reload()} />}
           </div>
         </div>
       </div>
@@ -185,7 +195,7 @@ function ChapterPicker({ chapters, error, picked, setPicked }: { chapters: Chapt
           : !chapters.length ? <div className="qp-note">No chapters found for this subject in the question banks.</div>
           : byClass.map(([k, list]) => (
             <div key={k}>
-              <div className="qp-small qp-muted qp-class"><b>Class {k}</b></div>
+              <div className="qp-small qp-muted qp-class"><b>{k === "Own" ? "Your own questions (typed or scanned)" : `Class ${k}`}</b></div>
               {list.map((c) => (
                 <label key={chKey(c)}><input type="checkbox" checked={picked.has(chKey(c))} onChange={() => toggle(chKey(c))} /> {c.chapter} <span className="qp-muted qp-small">({c.count})</span></label>
               ))}
@@ -329,6 +339,57 @@ function PickByHand({ paper, sections, chapters, picked, chosen, target, setTarg
         ))}
         {items && items.length < total && <button className="qp-btn" disabled={busy} onClick={() => void show(true)}>Show more</button>}
       </div>
+    </div>
+  );
+}
+
+/** Which kinds of typed question fit a section's slots. */
+const KINDS_FOR: Record<string, OwnKind[]> = { single: ["single"], multi: ["multi"], integer: ["integer"], numerical: ["numerical", "integer"] };
+
+interface WriteProps {
+  subject: string; sections: Section[]; target: Target; setTarget: (t: Target) => void; draft: Slots; change: (s: Slots) => void;
+  firstEmpty: (s: Slots, sectionId?: string) => Target | null; qmap: Map<string, Question>; onSaved: () => void;
+}
+
+function WriteNew({ subject, sections, target, setTarget, draft, change, firstEmpty, qmap, onSaved }: WriteProps) {
+  const ui = useUi();
+  const [n, setN] = useState(0);
+  const section = sections.find((s) => s.id === target.sectionId) ?? sections[0]!;
+  const kinds = KINDS_FOR[section.type];
+  const save = (o: OwnQuestion) => {
+    qmap.set(o.key, o.question);
+    const t = !draft[section.id]?.[target.index] ? target : firstEmpty(draft, section.id);
+    if (!t) {
+      ui.toast("Saved to the question bank. This section is full, so it was not added: remove a question and use Manual fetch.");
+    } else {
+      const list = [...(draft[section.id] ?? [])];
+      list[t.index] = o.key;
+      const next = { ...draft, [section.id]: list };
+      change(next);
+      setTarget(firstEmpty(next, section.id) ?? t);
+      ui.toast(`Saved to the question bank and added as question ${t.index + 1}.`);
+    }
+    setN(n + 1);
+    onSaved();
+  };
+  return (
+    <div className="qp-tabbody">
+      <div className="qp-row">
+        <select aria-label="Section" value={section.id} onChange={(e) => setTarget(firstEmpty(draft, e.target.value) ?? { sectionId: e.target.value, index: 0 })}>
+          {sections.map((s) => <option key={s.id} value={s.id}>{s.name} ({TYPE_LABEL[s.type]})</option>)}
+        </select>
+        <span className="qp-small qp-muted">Goes into question {target.sectionId === section.id ? target.index + 1 : 1} (click a slot on the left to choose another).</span>
+      </div>
+      {!kinds ? (
+        <div className="qp-note">{TYPE_LABEL[section.type]} questions cannot be written here yet. Choose a single-correct, multiple-correct, integer or numerical section.</div>
+      ) : (
+        <>
+          <p className="qp-small qp-muted qp-gap-top">The question is saved to the question bank (so you can use it again) and put in this paper.</p>
+          <Suspense fallback={<div className="qp-muted">Loading the form…</div>}>
+            <QuestionEditor key={`${n}-${section.id}`} subject={subject} kinds={kinds} submitLabel="Save and add to the paper" onSaved={save} />
+          </Suspense>
+        </>
+      )}
     </div>
   );
 }

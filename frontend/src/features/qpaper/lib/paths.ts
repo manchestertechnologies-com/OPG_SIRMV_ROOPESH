@@ -7,6 +7,9 @@ export const paths = {
   paper: (id: string) => `${qpConfig().basePath}/paper/${id}`,
   subject: (id: string, si: number) => `${qpConfig().basePath}/paper/${id}/subject/${si}`,
   print: (id: string, view = "paper") => `${qpConfig().basePath}/print/${id}?view=${view}`,
+  questions: () => `${qpConfig().basePath}/questions`,
+  newQuestion: () => `${qpConfig().basePath}/questions/new`,
+  editQuestion: (id: string) => `${qpConfig().basePath}/questions/${id}`,
   grand: () => `${qpConfig().basePath}/grand`,
   grandPaper: (n: number) => `${qpConfig().basePath}/grand/${n}`,
 };

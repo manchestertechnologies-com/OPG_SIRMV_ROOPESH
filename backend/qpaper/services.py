@@ -9,7 +9,7 @@ import re
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 
-from . import banks
+from . import banks, own
 from .engine.question import fits_section
 from .models import Paper, QuestionSnapshot
 
@@ -62,7 +62,19 @@ def _snapshot(q: dict) -> dict:
 
 def lookup(key: str) -> dict | None:
     snap = QuestionSnapshot.objects.filter(pk=key).first()
-    return snap.data if snap else banks.question_by_key(key)
+    if snap:
+        return snap.data
+    return own.by_key(key) if key.startswith(own.PREFIX) else banks.question_by_key(key)
+
+
+def chapter_questions(bank: str, chapter: str) -> list[dict]:
+    """Questions of one chapter: the college's own questions (OWN_<SUBJECT>) or a read-only bank."""
+    return own.chapter_questions(bank, chapter) if own.is_own_bank(bank) else banks.chapter_questions(bank, chapter)
+
+
+def chapters_for(subject: str) -> list[dict]:
+    """Bank chapters, then the chapters of the college's own questions."""
+    return banks.chapters_for(subject) + own.chapters_for(subject)
 
 
 def save_subject(paper: Paper, subject_index: int, incoming: dict) -> Paper:

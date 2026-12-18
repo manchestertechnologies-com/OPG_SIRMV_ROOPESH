@@ -165,6 +165,48 @@
 .qp table.qp-lists { border-collapse: collapse; width: 100%; margin: 6px 0; }
 .qp table.qp-lists th, .qp table.qp-lists td { border: 1px solid #d9ccc3; padding: 4px 8px; text-align: left; vertical-align: top; }
 
+/* fill-the-slots choice: auto fetch / manual fetch / write or scan new */
+.qp .qp-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.qp .qp-modes button { text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--qp-line);
+  background: #fff; font: inherit; color: var(--qp-text); cursor: pointer; }
+.qp .qp-modes button b { font-size: 14px; color: var(--qp-ink); }
+.qp .qp-modes button span { font-size: 12px; color: var(--qp-muted); }
+.qp .qp-modes button:hover { border-color: var(--qp-gold-line); }
+.qp .qp-modes button.qp-on { border-color: var(--qp-maroon-2); background: var(--qp-gold-soft); }
+.qp .qp-modes button:focus-visible { outline: none; box-shadow: var(--qp-ring); }
+
+/* question form (Tardigrade layout: text on the left, scan / crop on the right) */
+.qp .qp-narrow { max-width: 980px; }
+.qp .qp-req { color: var(--qp-bad); }
+.qp .qp-qf-field { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 18px; padding: 8px 0; border-top: 1px solid var(--qp-line); }
+.qp .qp-qf-l textarea { resize: vertical; }
+.qp .qp-qf-render { margin: -4px 0 8px; padding: 6px 10px; background: var(--qp-ok-soft); border-left: 3px solid var(--qp-ok-line); border-radius: 8px; font-size: 14px; overflow-x: auto; }
+.qp .qp-qf-render img { max-width: 100%; max-height: 180px; }
+.qp .qp-qf-imgs { display: flex; flex-wrap: wrap; gap: 8px; }
+.qp .qp-qf-imgs figure { margin: 0; padding: 6px; border: 1px solid var(--qp-line); border-radius: 10px; background: #fff; display: grid; gap: 4px; justify-items: center; }
+.qp .qp-qf-imgs img { max-width: 200px; max-height: 120px; }
+.qp .qp-qf-r { padding-top: 0; }
+.qp .qp-scan-btn { width: 100%; background: var(--qp-gold-soft); border-color: var(--qp-gold-line); color: var(--qp-maroon-2); }
+.qp .qp-qf-answer { padding: 10px 0; border-top: 1px solid var(--qp-line); }
+.qp .qp-qf-answer .qp-row label { gap: 6px; margin-right: 10px; }
+
+/* crop window */
+.qp .qp-scan-stage { height: 50vh; min-height: 300px; background: #5b4a4a; border-radius: 12px; display: grid; place-items: center; overflow: hidden; }
+.qp .qp-scan-stage img { display: block; max-width: 100%; }
+.qp .qp-scan-hint { color: #f6eee8; text-align: center; padding: 20px; font-size: 14px; }
+.qp .qp-scan-pages { justify-content: center; margin-top: 8px; }
+.qp .qp-scan-preview { margin-top: 12px; border: 3px solid var(--qp-gold); border-radius: 12px; max-height: 200px; overflow: auto; background: #fff; }
+.qp .qp-scan-preview img { display: block; max-width: 100%; }
+.qp .qp-scan-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+.qp .qp-scan-box { border: 1px solid var(--qp-line); border-radius: 12px; padding: 12px; }
+.qp .qp-scan-render { min-height: 150px; overflow: auto; font-size: 14px; }
+.qp .qp-scan-render img { max-width: 100%; max-height: 160px; }
+.qp .qp-tight-f { margin-bottom: 5px; }
+.qp .qp-file { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #d9ccc3; border-radius: 9px; padding: 4px 10px 4px 4px; font-size: 13px; color: var(--qp-muted);
+  cursor: pointer; max-width: 230px; overflow: hidden; white-space: nowrap; background: #fff; }
+.qp .qp-file b { font-weight: 600; color: var(--qp-ink); background: var(--qp-soft); border: 1px solid var(--qp-line); border-radius: 6px; padding: 4px 9px; }
+.qp .qp-btn.qp-grey { background: #eee7e2; border-color: #e2d8d1; color: #5a4448; }
+
 /* toast and dialogs */
 .qp .qp-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 12px 18px; border-radius: 11px; background: var(--qp-ink); color: #fff;
   font-weight: 500; opacity: 0; pointer-events: none; transition: opacity 0.2s; max-width: 90vw; z-index: 1000; }
@@ -179,6 +221,7 @@
   .qp .qp-paper-item { grid-template-columns: 1fr; }
   .qp .qp-filters { grid-template-columns: 1fr 1fr; }
   .qp .qp-sticky { position: static; }
+  .qp .qp-modes, .qp .qp-scan-bottom, .qp .qp-qf-field { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   .qp * { transition: none !important; }

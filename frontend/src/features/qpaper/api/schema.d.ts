@@ -109,6 +109,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/qpaper/images/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Store a picture (a cropped diagram) for a question; returns its URL. */
+        post: operations["api_qpaper_images_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/qpaper/ocr/read/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Read a crop of a scanned paper: text with maths, drawings cut out and stored, options split off. */
+        post: operations["api_qpaper_ocr_read_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/qpaper/papers/": {
         parameters: {
             query?: never;
@@ -240,6 +274,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/qpaper/questions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Permissions are read when a request comes in (not when this module is imported), from
+         *     QPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK["DEFAULT_PERMISSION_CLASSES"]. */
+        get: operations["api_qpaper_questions_list"];
+        put?: never;
+        /** @description Permissions are read when a request comes in (not when this module is imported), from
+         *     QPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK["DEFAULT_PERMISSION_CLASSES"]. */
+        post: operations["api_qpaper_questions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/qpaper/questions/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Permissions are read when a request comes in (not when this module is imported), from
+         *     QPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK["DEFAULT_PERMISSION_CLASSES"]. */
+        get: operations["api_qpaper_questions_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Permissions are read when a request comes in (not when this module is imported), from
+         *     QPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK["DEFAULT_PERMISSION_CLASSES"]. */
+        delete: operations["api_qpaper_questions_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Permissions are read when a request comes in (not when this module is imported), from
+         *     QPAPER_PERMISSION_CLASSES if the project sets it, else REST_FRAMEWORK["DEFAULT_PERMISSION_CLASSES"]. */
+        patch: operations["api_qpaper_questions_partial_update"];
+        trace?: never;
+    };
     "/api/qpaper/status/": {
         parameters: {
             query?: never;
@@ -335,6 +411,27 @@ export interface components {
     schemas: {
         /** @enum {unknown} */
         BlankEnum: "";
+        /** @description A question typed in or scanned by a teacher. `question` is the same shape the papers use. */
+        PatchedQPaperOwnQuestionRequest: {
+            subject?: string;
+            /** Class */
+            klass?: string;
+            chapter?: string;
+            topic?: string;
+            kind?: components["schemas"]["QPaperQuestionKindEnum"];
+            /** @default mcq */
+            sub_kind: components["schemas"]["QPaperQuestionSubKindEnum"];
+            /** @default  */
+            difficulty: components["schemas"]["QPaperDifficultyEnum"] | components["schemas"]["BlankEnum"];
+            text?: string;
+            images?: string[];
+            options?: components["schemas"]["QPaperOptionRequest"][];
+            answer?: string;
+            solution?: string;
+            solution_images?: string[];
+            /** @default typed */
+            source: components["schemas"]["QPaperQuestionSourceEnum"];
+        };
         PatchedQPaperPaperRequest: {
             name?: string;
             exam_label?: string;
@@ -427,10 +524,104 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        QPaperImageUploadRequest: {
+            /** @description A PNG/JPEG/WebP/GIF data URL, at most 8 MB */
+            image: string;
+        };
+        QPaperImageUrl: {
+            url: string;
+        };
         QPaperNewSectionRequest: {
             name: string;
             type: components["schemas"]["QPaperSectionTypeEnum"];
             count: number;
+        };
+        /**
+         * @description * `question` - Question
+         *     * `question_options` - Question and options
+         *     * `text` - Text
+         *     * `solution` - Solution
+         * @enum {string}
+         */
+        QPaperOcrModeEnum: "question" | "question_options" | "text" | "solution";
+        QPaperOcrRequestRequest: {
+            /** @description The crop as a PNG/JPEG data URL */
+            image: string;
+            /** @default question_options */
+            mode: components["schemas"]["QPaperOcrModeEnum"];
+        };
+        QPaperOcrResult: {
+            text: string;
+            images: string[];
+            question: string;
+            questionImages: string[];
+            options: components["schemas"]["QPaperOption"][];
+            solution: string;
+            solutionImages: string[];
+            /** Format: double */
+            seconds: number;
+        };
+        QPaperOption: {
+            /** @default  */
+            text: string;
+            images?: string[];
+        };
+        QPaperOptionRequest: {
+            /** @default  */
+            text: string;
+            images?: string[];
+        };
+        /** @description A question typed in or scanned by a teacher. `question` is the same shape the papers use. */
+        QPaperOwnQuestion: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly key: string;
+            subject: string;
+            /** Class */
+            klass?: string;
+            chapter: string;
+            topic?: string;
+            kind: components["schemas"]["QPaperQuestionKindEnum"];
+            /** @default mcq */
+            sub_kind: components["schemas"]["QPaperQuestionSubKindEnum"];
+            /** @default  */
+            difficulty: components["schemas"]["QPaperDifficultyEnum"] | components["schemas"]["BlankEnum"];
+            text?: string;
+            images?: string[];
+            options?: components["schemas"]["QPaperOption"][];
+            answer?: string;
+            solution?: string;
+            solution_images?: string[];
+            /** @default typed */
+            source: components["schemas"]["QPaperQuestionSourceEnum"];
+            readonly question: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /** @description A question typed in or scanned by a teacher. `question` is the same shape the papers use. */
+        QPaperOwnQuestionRequest: {
+            subject: string;
+            /** Class */
+            klass?: string;
+            chapter: string;
+            topic?: string;
+            kind: components["schemas"]["QPaperQuestionKindEnum"];
+            /** @default mcq */
+            sub_kind: components["schemas"]["QPaperQuestionSubKindEnum"];
+            /** @default  */
+            difficulty: components["schemas"]["QPaperDifficultyEnum"] | components["schemas"]["BlankEnum"];
+            text?: string;
+            images?: string[];
+            options?: components["schemas"]["QPaperOptionRequest"][];
+            answer?: string;
+            solution?: string;
+            solution_images?: string[];
+            /** @default typed */
+            source: components["schemas"]["QPaperQuestionSourceEnum"];
         };
         QPaperPaper: {
             /** Format: uuid */
@@ -521,12 +712,33 @@ export interface components {
          * @enum {string}
          */
         QPaperPdfStatusEnum: "queued" | "running" | "done" | "failed";
+        /**
+         * @description * `single` - Single correct
+         *     * `multi` - One or more correct
+         *     * `integer` - Integer
+         *     * `numerical` - Numerical
+         * @enum {string}
+         */
+        QPaperQuestionKindEnum: "single" | "multi" | "integer" | "numerical";
         QPaperQuestionPage: {
             total: number;
             items: {
                 [key: string]: unknown;
             }[];
         };
+        /**
+         * @description * `typed` - Typed
+         *     * `scanned` - Scanned
+         * @enum {string}
+         */
+        QPaperQuestionSourceEnum: "typed" | "scanned";
+        /**
+         * @description * `mcq` - Plain MCQ
+         *     * `assertion_reason` - Assertion-Reason
+         *     * `statement` - Statements I/II
+         * @enum {string}
+         */
+        QPaperQuestionSubKindEnum: "mcq" | "assertion_reason" | "statement";
         /**
          * @description * `single` - Single correct
          *     * `multi` - One or more correct
@@ -539,6 +751,7 @@ export interface components {
         QPaperStatus: {
             banks: string[];
             grand: boolean;
+            ocr: boolean;
         };
         QPaperStructure: {
             structure: {
@@ -713,6 +926,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QPaperGrandPaper"];
+                };
+            };
+        };
+    };
+    api_qpaper_images_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QPaperImageUploadRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["QPaperImageUploadRequest"];
+                "multipart/form-data": components["schemas"]["QPaperImageUploadRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QPaperImageUrl"];
+                };
+            };
+        };
+    };
+    api_qpaper_ocr_read_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QPaperOcrRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["QPaperOcrRequestRequest"];
+                "multipart/form-data": components["schemas"]["QPaperOcrRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QPaperOcrResult"];
                 };
             };
         };
@@ -949,6 +1212,123 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QPaperPdfJob"];
+                };
+            };
+        };
+    };
+    api_qpaper_questions_list: {
+        parameters: {
+            query?: {
+                chapter?: string;
+                search?: string;
+                source?: string;
+                subject?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QPaperOwnQuestion"][];
+                };
+            };
+        };
+    };
+    api_qpaper_questions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QPaperOwnQuestionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["QPaperOwnQuestionRequest"];
+                "multipart/form-data": components["schemas"]["QPaperOwnQuestionRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QPaperOwnQuestion"];
+                };
+            };
+        };
+    };
+    api_qpaper_questions_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QPaperOwnQuestion"];
+                };
+            };
+        };
+    };
+    api_qpaper_questions_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_qpaper_questions_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedQPaperOwnQuestionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedQPaperOwnQuestionRequest"];
+                "multipart/form-data": components["schemas"]["PatchedQPaperOwnQuestionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QPaperOwnQuestion"];
                 };
             };
         };

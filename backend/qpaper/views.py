@@ -3,8 +3,11 @@ print view, which a short-lived signed token can open (the PDF worker uses it)."
 
 from __future__ import annotations
 
+import base64
+import binascii
 import logging
 import random
+import re
 
 from django.conf import settings
 from django.core import signing
@@ -21,7 +24,7 @@ from rest_framework.response import Response
 from rest_framework.settings import api_settings
 from rest_framework.views import APIView
 
-from . import banks, services
+from . import banks, ocr, own, services
 from .engine.autofill import autofill
 from .engine.patterns import (
     LockedPatternError,
@@ -34,14 +37,18 @@ from .engine.patterns import (
     refresh_structure,
 )
 from .engine.question import fits_section
-from .models import Paper, PdfJob
+from .models import OwnQuestion, Paper, PdfJob
 from .serializers import (
     AutofillRequestSerializer,
     AutofillResponseSerializer,
     BrowseRequestSerializer,
     ChapterSerializer,
     GrandPaperSerializer,
+    ImageUploadSerializer,
     NewSectionSerializer,
+    OcrRequestSerializer,
+    OcrResultSerializer,
+    OwnQuestionSerializer,
     PaperCreateSerializer,
     PaperListSerializer,
     PaperSerializer,
@@ -234,7 +241,7 @@ class SubjectSaveView(QPaperAPIView):
 def _candidates(chapters: list[dict]) -> list[dict]:
     out: list[dict] = []
     for c in chapters:
-        out.extend(banks.chapter_questions(c["bank"], c["chapter"]))
+        out.extend(services.chapter_questions(c["bank"], c["chapter"]))
     return out
 
 
@@ -266,7 +273,7 @@ class ChaptersView(QPaperAPIView):
     @extend_schema(parameters=[OpenApiParameter("subject", str, required=True)], responses=ChapterSerializer(many=True))
     def get(self, request: Request) -> Response:
         try:
-            return Response(banks.chapters_for(request.query_params.get("subject", "")))
+            return Response(services.chapters_for(request.query_params.get("subject", "")))
         except (LookupError, OSError) as e:
             return _bank_down(e)
 
@@ -323,7 +330,7 @@ class SwapView(QPaperAPIView):
                 return _bad(ValueError("Nothing to swap."))
             in_paper = set(d.get("in_paper") or [])
             used = services.used_keys(p.pk)
-            lst = [q for q in banks.chapter_questions(cur["bank"], cur["chapter"])
+            lst = [q for q in services.chapter_questions(cur["bank"], cur["chapter"])
                    if q["key"] != cur["key"] and q["key"] not in in_paper and fits_section(q, section) and q["subKind"] == cur["subKind"]]
         except (LookupError, OSError) as e:
             return _bank_down(e)
@@ -350,9 +357,104 @@ class BankImageView(QPaperAPIView):
 
 
 class StatusView(QPaperAPIView):
-    @extend_schema(responses=inline_serializer("QPaperStatus", {"banks": serializers.ListField(child=serializers.CharField()), "grand": serializers.BooleanField()}))
+    @extend_schema(responses=inline_serializer("QPaperStatus", {"banks": serializers.ListField(child=serializers.CharField()), "grand": serializers.BooleanField(),
+                                                            "ocr": serializers.BooleanField()}))
     def get(self, request: Request) -> Response:
-        return Response({"banks": banks.configured_banks(), "grand": "QBP_CONTROL" in banks.bank_urls()})
+        return Response({"banks": banks.configured_banks(), "grand": "QBP_CONTROL" in banks.bank_urls(), "ocr": ocr.configured()})
+
+
+# ------------------------------------------------------------------ the college's own questions (typed or scanned)
+def _own_qs(request):
+    """Own questions the user may see. QPAPER_OWNER_ONLY=True limits each user to the questions they made."""
+    qs = OwnQuestion.objects.all()
+    if getattr(settings, "QPAPER_OWNER_ONLY", False) and request.user.is_authenticated:
+        qs = qs.filter(created_by=request.user)
+    return qs
+
+
+class OwnQuestionListView(QPaperAPIView):
+    @extend_schema(parameters=[OpenApiParameter(n, str, required=False) for n in ("subject", "chapter", "source", "search")],
+                   responses=OwnQuestionSerializer(many=True))
+    def get(self, request: Request) -> Response:
+        qs = _own_qs(request)
+        qp = request.query_params
+        if qp.get("subject"):
+            qs = qs.filter(subject=qp["subject"])
+        if qp.get("chapter"):
+            qs = qs.filter(chapter=qp["chapter"])
+        if qp.get("source"):
+            qs = qs.filter(source=qp["source"])
+        if qp.get("search"):
+            qs = qs.filter(text__icontains=qp["search"])
+        return Response(OwnQuestionSerializer(qs[:500], many=True).data)
+
+    @extend_schema(request=OwnQuestionSerializer, responses={201: OwnQuestionSerializer})
+    def post(self, request: Request) -> Response:
+        s = OwnQuestionSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        o = s.save(created_by=request.user if request.user.is_authenticated else None)
+        return Response(OwnQuestionSerializer(o).data, status=status.HTTP_201_CREATED)
+
+
+class OwnQuestionDetailView(QPaperAPIView):
+    @extend_schema(responses=OwnQuestionSerializer)
+    def get(self, request: Request, pk) -> Response:
+        return Response(OwnQuestionSerializer(get_object_or_404(_own_qs(request), pk=pk)).data)
+
+    @extend_schema(request=OwnQuestionSerializer, responses=OwnQuestionSerializer)
+    def patch(self, request: Request, pk) -> Response:
+        o = get_object_or_404(_own_qs(request), pk=pk)
+        s = OwnQuestionSerializer(o, data=request.data, partial=True)
+        s.is_valid(raise_exception=True)
+        s.save()
+        return Response(OwnQuestionSerializer(o).data)
+
+    @extend_schema(responses={204: None})
+    def delete(self, request: Request, pk) -> Response:
+        # papers keep printing it: a paper uses its own copy (QuestionSnapshot) of every question
+        get_object_or_404(_own_qs(request), pk=pk).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+def _data_url_bytes(data_url: str) -> bytes:
+    m = re.match(r"^data:image/[a-z+.-]+;base64,(.+)$", data_url or "", re.S)
+    if not m:
+        raise ValueError("Send the crop as a PNG or JPEG data URL.")
+    try:
+        return base64.b64decode(m.group(1))
+    except (binascii.Error, ValueError):
+        raise ValueError("The crop could not be read.") from None
+
+
+class OcrReadView(QPaperAPIView):
+    """Read a crop of a scanned paper: text with maths, drawings cut out and stored, options split off."""
+
+    @extend_schema(request=OcrRequestSerializer, responses=OcrResultSerializer)
+    def post(self, request: Request) -> Response:
+        s = OcrRequestSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        try:
+            data = _data_url_bytes(s.validated_data["image"])
+            if len(data) > 15 * 1024 * 1024:
+                return _bad(ValueError("The crop is larger than 15 MB. Crop a smaller part."))
+            return Response(ocr.read(data, s.validated_data["mode"]))
+        except ValueError as e:
+            return _bad(e)
+        except ocr.OcrError as e:
+            return Response({"detail": str(e)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+
+class ImageUploadView(QPaperAPIView):
+    """Store a picture (a cropped diagram) for a question; returns its URL."""
+
+    @extend_schema(request=ImageUploadSerializer, responses={201: inline_serializer("QPaperImageUrl", {"url": serializers.CharField()})})
+    def post(self, request: Request) -> Response:
+        s = ImageUploadSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        try:
+            return Response({"url": own.save_data_url(s.validated_data["image"])}, status=status.HTTP_201_CREATED)
+        except own.ImageError as e:
+            return _bad(e)
 
 
 # ------------------------------------------------------------------ grand tests (read-only)

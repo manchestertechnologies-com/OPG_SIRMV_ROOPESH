@@ -85,6 +85,9 @@ CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
 STATIC_URL = "static/"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "data" / "media"   # in the ERP: Cloudflare R2 through STORAGES["default"]
+DATA_UPLOAD_MAX_MEMORY_SIZE = 20 * 1024 * 1024   # scanned crops arrive as data URLs (set the same in the ERP)
+QPAPER_MATHPIX_APP_ID = env("MATHPIX_APP_ID", "")    # the scan reader (the same service as the college OCR app)
+QPAPER_MATHPIX_APP_KEY = env("MATHPIX_APP_KEY", "")
 
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "Asia/Kolkata"
