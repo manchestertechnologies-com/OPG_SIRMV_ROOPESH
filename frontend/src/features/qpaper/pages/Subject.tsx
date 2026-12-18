@@ -7,7 +7,7 @@ import type { Chapter, OwnKind, OwnQuestion, Paper, Question, Section, Slots } f
 import { useLoad, useUi } from "../components/hooks";
 // "Write or scan new" loads the form only when that tab is first opened
 const QuestionEditor = lazy(() => import("../components/QuestionEditor").then((m) => ({ default: m.QuestionEditor })));
-import { Dialog, Html, Loading, PageHead } from "../components/ui";
+import { Dialog, Html, Loading } from "../components/ui";
 import { paths } from "../lib/paths";
 import { cardHTML, DIFF_LABEL, previewHTML, SUBKINDS, TYPE_LABEL } from "../lib/rich";
 
@@ -96,61 +96,98 @@ function Editor({ paper, si }: { paper: Paper; si: number }) {
     nav(paths.paper(paper.id));
   };
 
+  const pct = total ? Math.round((filled * 100) / total) : 0;
+  const MODES = [
+    { id: "auto", icon: "⚡", title: "Auto fetch", sub: "Fill every empty slot at once" },
+    { id: "hand", icon: "✋", title: "Manual fetch", sub: "Pick questions one by one" },
+    { id: "write", icon: "✎", title: "Write or scan new", sub: "Type it or crop from a paper" },
+  ] as const;
   return (
-    <div className="qp-wide">
-      <PageHead title={`${sub.name}: choose questions`} sub={<>{paper.name} · <b data-testid="count">{filled} of {total} chosen</b></>}>
-        <button className="qp-btn" onClick={() => void cancel()}>Cancel</button>
-        <button className="qp-btn qp-ok qp-big" id="qp-save" disabled={saving} onClick={() => void saveIt()}>{saving ? "Saving…" : "Save and go back"}</button>
-      </PageHead>
-      <div className="qp-editor">
-        <div>
-          {sub.sections.map((s) => (
-            <div className="qp-card" key={s.id}>
-              <h3>{s.name} · {TYPE_LABEL[s.type]}{s.set ? ` (${s.set.questionType})` : ""}</h3>
-              <p className="qp-muted qp-small qp-tight">{s.count} questions · only {TYPE_LABEL[s.type]?.toLowerCase()} questions fit here</p>
-              <div className="qp-slot-list">
-                {(draft[s.id] ?? []).map((k, i) => {
-                  const q = k ? qmap.current.get(k) : undefined;
-                  const isTarget = target.sectionId === s.id && target.index === i;
-                  return (
-                    <div key={i} className={`qp-slot-row ${k ? "qp-filled" : ""} ${isTarget ? "qp-target" : ""}`} data-testid="slot-row"
-                      onClick={() => setTarget({ sectionId: s.id, index: i })}>
-                      <span className="qp-n">{i + 1}</span>
-                      <div className="qp-q">
-                        {k ? (
-                          <>
+    <div className="qp-wide qp-sx">
+      <div className="qp-sx-head">
+        <div className="qp-sx-title">
+          <div className="qp-muted qp-small">{paper.name}</div>
+          <h1>{sub.name} <span className="qp-muted qp-sx-h1-sub">· choose questions</span></h1>
+        </div>
+        <div className="qp-sx-progress" aria-label={`${filled} of ${total} chosen`}>
+          <div className="qp-row qp-small"><b data-testid="count">{filled} of {total} chosen</b><span className="qp-sp" /><span className="qp-muted">{pct}%</span></div>
+          <div className="qp-progress"><i style={{ width: `${pct}%` }} /></div>
+        </div>
+        <div className="qp-row">
+          <button className="qp-btn" onClick={() => void cancel()}>Cancel</button>
+          <button className="qp-btn qp-ok qp-big" id="qp-save" disabled={saving} onClick={() => void saveIt()}>{saving ? "Saving…" : "Save and go back"}</button>
+        </div>
+      </div>
+
+      <div className="qp-sx-grid">
+        {/* the paper: one compact grid of numbered slots per section, then only the questions already chosen */}
+        <aside className="qp-card qp-sx-paper">
+          <h2>Your paper</h2>
+          {sub.sections.map((s) => {
+            const list = draft[s.id] ?? [];
+            const got = list.filter(Boolean).length;
+            return (
+              <section className="qp-sx-sec" key={s.id}>
+                <div className="qp-row qp-sx-sec-h">
+                  <b>{s.name}</b><span className="qp-badge qp-blue">{TYPE_LABEL[s.type]}{s.set ? ` · ${s.set.questionType}` : ""}</span>
+                  <span className="qp-sp" /><span className={`qp-badge ${got === s.count ? "qp-ok" : ""}`}>{got} / {s.count}</span>
+                </div>
+                <div className="qp-sx-tiles" role="list" aria-label={`${s.name} slots`}>
+                  {list.map((k, i) => {
+                    const isTarget = target.sectionId === s.id && target.index === i;
+                    return (
+                      <button key={i} role="listitem" className={`qp-sx-tile ${k ? "qp-filled" : ""} ${isTarget ? "qp-target" : ""}`}
+                        title={k ? `Question ${i + 1}: chosen` : `Question ${i + 1}: empty${isTarget ? " (new questions go here)" : ""}`}
+                        onClick={() => {
+                          setTarget({ sectionId: s.id, index: i });
+                          if (k) document.getElementById(`qp-row-${s.id}-${i}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+                        }}>{i + 1}</button>
+                    );
+                  })}
+                </div>
+                {got === 0 ? (
+                  <p className="qp-muted qp-small qp-sx-none">No questions yet. Add them with the panel on the right.</p>
+                ) : (
+                  <div className="qp-slot-list">
+                    {list.map((k, i) => {
+                      if (!k) return null;
+                      const q = qmap.current.get(k);
+                      const isTarget = target.sectionId === s.id && target.index === i;
+                      return (
+                        <div key={i} id={`qp-row-${s.id}-${i}`} className={`qp-slot-row qp-filled ${isTarget ? "qp-target" : ""}`} data-testid="slot-row" onClick={() => setTarget({ sectionId: s.id, index: i })}>
+                          <span className="qp-n">{i + 1}</span>
+                          <div className="qp-q">
                             {q ? <Html className="qp-pv" html={previewHTML(q)} /> : <div className="qp-pv">{k}</div>}
                             <div className="qp-small qp-muted">{q ? `${q.chapter} · ${DIFF_LABEL[q.difficulty]}` : ""}{!saved.has(k) && <> · <span className="qp-badge qp-ok">new</span></>}</div>
-                          </>
-                        ) : <span className="qp-muted">Empty{isTarget ? " · questions you add go here" : ""}</span>}
-                      </div>
-                      <div className="qp-acts" onClick={(e) => e.stopPropagation()}>
-                        {k && <>
-                          <button className="qp-btn qp-icon qp-sm" title="Swap for another question of the same chapter and type" data-act="swap" onClick={() => setSwapAt({ sectionId: s.id, index: i })}>⇄</button>
-                          <button className="qp-btn qp-icon qp-sm" title="Move up" data-act="up" onClick={() => act(s.id, i, "up")}>↑</button>
-                          <button className="qp-btn qp-icon qp-sm" title="Move down" data-act="down" onClick={() => act(s.id, i, "down")}>↓</button>
-                          <button className="qp-btn qp-icon qp-sm qp-danger" title="Remove" data-act="remove" onClick={() => act(s.id, i, "remove")}>✕</button>
-                        </>}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="qp-sticky">
-          <ChapterPicker chapters={chapters.data} error={chapters.error} picked={picked} setPicked={setPicked} />
-          <div className="qp-card">
-            <div className="qp-row"><h2>2. Fill the slots</h2></div>
-            <div className="qp-modes" role="tablist" aria-label="How to fill the slots">
-              <button role="tab" aria-selected={tab === "auto"} className={tab === "auto" ? "qp-on" : ""} data-tab="auto" onClick={() => setTab("auto")}>
-                <b>⚡ Auto fetch</b><span>Fills every empty slot from the ticked chapters</span></button>
-              <button role="tab" aria-selected={tab === "hand"} className={tab === "hand" ? "qp-on" : ""} data-tab="hand" onClick={() => setTab("hand")}>
-                <b>✋ Manual fetch</b><span>Pick each question yourself</span></button>
-              <button role="tab" aria-selected={tab === "write"} className={tab === "write" ? "qp-on" : ""} data-tab="write" onClick={() => setTab("write")}>
-                <b>✎ Write or scan new</b><span>Type a question or crop it from a scanned paper</span></button>
-            </div>
+                          </div>
+                          <div className="qp-acts" onClick={(e) => e.stopPropagation()}>
+                            <button className="qp-btn qp-icon qp-sm" title="Swap for another question of the same chapter and type" data-act="swap" onClick={() => setSwapAt({ sectionId: s.id, index: i })}>⇄</button>
+                            <button className="qp-btn qp-icon qp-sm" title="Move up" data-act="up" onClick={() => act(s.id, i, "up")}>↑</button>
+                            <button className="qp-btn qp-icon qp-sm" title="Move down" data-act="down" onClick={() => act(s.id, i, "down")}>↓</button>
+                            <button className="qp-btn qp-icon qp-sm qp-danger" title="Remove" data-act="remove" onClick={() => act(s.id, i, "remove")}>✕</button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            );
+          })}
+        </aside>
+
+        {/* adding questions: pick a way, then (for auto / manual) the chapters, then the details */}
+        <section className="qp-card qp-sx-add">
+          <h2>Add questions</h2>
+          <div className="qp-sx-modes" role="tablist" aria-label="How to add questions">
+            {MODES.map((m) => (
+              <button key={m.id} role="tab" aria-selected={tab === m.id} className={tab === m.id ? "qp-on" : ""} data-tab={m.id} onClick={() => setTab(m.id)}>
+                <span className="qp-sx-mode-ic" aria-hidden="true">{m.icon}</span><span><b>{m.title}</b><small>{m.sub}</small></span>
+              </button>
+            ))}
+          </div>
+          {tab !== "write" && <ChapterPicker chapters={chapters.data} error={chapters.error} picked={picked} setPicked={setPicked} />}
+          <div className="qp-sx-body">
             {tab === "auto"
               ? <AutoFill paper={paper} si={si} sections={sub.sections} draft={draft} chosen={chosen}
                   onFilled={(r) => { r.forEach(([k, q]) => qmap.current.set(k, q)); }} change={change} firstEmpty={firstEmpty} setTarget={setTarget} />
@@ -160,7 +197,7 @@ function Editor({ paper, si }: { paper: Paper; si: number }) {
               : <WriteNew subject={sub.name} sections={sub.sections} target={target} setTarget={setTarget} draft={draft} change={change}
                   firstEmpty={firstEmpty} qmap={qmap.current} onSaved={() => chapters.reload()} />}
           </div>
-        </div>
+        </section>
       </div>
       {swapAt && <SwapDialog paper={paper} at={swapAt} keyNow={draft[swapAt.sectionId]?.[swapAt.index] ?? ""} inPaper={[...allKeys()]}
         onClose={() => setSwapAt(null)}
@@ -176,29 +213,52 @@ function Editor({ paper, si }: { paper: Paper; si: number }) {
   );
 }
 
+const classLabel = (k: string) => (k === "Own" ? "Your own questions" : `Class ${k}`);
+
 function ChapterPicker({ chapters, error, picked, setPicked }: { chapters: Chapter[] | null; error: string; picked: Set<string>; setPicked: (s: Set<string>) => void }) {
+  const [klass, setKlass] = useState("");
+  const [find, setFind] = useState("");
+  const classes = useMemo(() => [...new Set((chapters ?? []).map((c) => c.klass))].sort(), [chapters]);
+  const shown = useMemo(() => (chapters ?? []).filter((c) => (!klass || c.klass === klass) && c.chapter.toLowerCase().includes(find.trim().toLowerCase())), [chapters, klass, find]);
   const byClass = useMemo(() => {
     const m = new Map<string, Chapter[]>();
-    for (const c of chapters ?? []) m.set(c.klass, [...(m.get(c.klass) ?? []), c]);
+    for (const c of shown) m.set(c.klass, [...(m.get(c.klass) ?? []), c]);
     return [...m.entries()].sort();
-  }, [chapters]);
+  }, [shown]);
   const toggle = (k: string) => { const n = new Set(picked); if (n.has(k)) n.delete(k); else n.add(k); setPicked(n); };
+  const tickedCount = (chapters ?? []).filter((c) => picked.has(chKey(c))).length;
+  const tickedQs = (chapters ?? []).filter((c) => picked.has(chKey(c))).reduce((n, c) => n + c.count, 0);
   return (
-    <div className="qp-card">
-      <div className="qp-row"><h2>1. Chapters</h2><span className="qp-sp" />
-        <button className="qp-btn qp-sm" data-testid="ch-all" onClick={() => setPicked(new Set((chapters ?? []).map(chKey)))}>All</button>
-        <button className="qp-btn qp-sm" onClick={() => setPicked(new Set())}>None</button>
+    <div className="qp-sx-chapters">
+      <div className="qp-row">
+        <b className="qp-sx-step">Chapters</b>
+        <span className={`qp-badge ${tickedCount ? "qp-ok" : "qp-warn"}`}>{tickedCount ? `${tickedCount} ticked · ${tickedQs} questions` : "tick at least one"}</span>
+        <span className="qp-sp" />
+        <button className="qp-btn qp-sm" data-testid="ch-all" onClick={() => setPicked(new Set([...picked, ...shown.map(chKey)]))}>Tick all{klass || find ? " shown" : ""}</button>
+        <button className="qp-btn qp-sm" onClick={() => setPicked(new Set())}>Clear</button>
       </div>
-      <p className="qp-muted qp-small qp-tight">Questions come only from the chapters you tick.</p>
-      <div className="qp-chapters" data-testid="chapters">
+      <div className="qp-row qp-sx-ch-tools">
+        <div className="qp-sx-pills" role="tablist" aria-label="Class">
+          <button className={!klass ? "qp-on" : ""} onClick={() => setKlass("")}>All</button>
+          {classes.map((k) => <button key={k} className={klass === k ? "qp-on" : ""} onClick={() => setKlass(k)}>{classLabel(k)}</button>)}
+        </div>
+        <input type="search" className="qp-grow" placeholder="Find a chapter" value={find} onChange={(e) => setFind(e.target.value)} aria-label="Find a chapter" />
+      </div>
+      <div className="qp-chapters qp-sx-ch-list" data-testid="chapters">
         {!chapters ? <span className={error ? "qp-bad-text" : "qp-muted"}>{error || "Loading chapters…"}</span>
           : !chapters.length ? <div className="qp-note">No chapters found for this subject in the question banks.</div>
+          : !shown.length ? <span className="qp-muted qp-small">No chapter matches.</span>
           : byClass.map(([k, list]) => (
-            <div key={k}>
+            <div key={k} className="qp-sx-ch-group">
               <div className="qp-small qp-muted qp-class"><b>{k === "Own" ? "Your own questions (typed or scanned)" : `Class ${k}`}</b></div>
-              {list.map((c) => (
-                <label key={chKey(c)}><input type="checkbox" checked={picked.has(chKey(c))} onChange={() => toggle(chKey(c))} /> {c.chapter} <span className="qp-muted qp-small">({c.count})</span></label>
-              ))}
+              <div className="qp-sx-ch-cols">
+                {list.map((c) => (
+                  <label key={chKey(c)} className={picked.has(chKey(c)) ? "qp-on" : ""}>
+                    <input type="checkbox" checked={picked.has(chKey(c))} onChange={() => toggle(chKey(c))} />
+                    <span className="qp-sx-ch-name">{c.chapter}</span><span className="qp-muted qp-small">{c.count}</span>
+                  </label>
+                ))}
+              </div>
             </div>
           ))}
       </div>
